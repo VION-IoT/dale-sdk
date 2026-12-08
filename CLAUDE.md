@@ -41,7 +41,6 @@ structure. Do not invent new patterns; name the precedent you followed.
 [`docs/spec-process.md`](docs/spec-process.md); the current-truth spec corpus is
 [`docs/specs/`](docs/specs/). `docs/superpowers/` is **gitignored** (`.gitignore:301`), so anything a
 planning skill writes there cannot be committed; redirect anything meant to last to `docs/changes/`.
-Cross-repo specs live in `../architecture/specs/`, never here.
 
 ## Working agreement
 
@@ -73,6 +72,17 @@ At the start of a task, answer two questions out loud: is the change local? is a
 - Say what was run, not that it worked.
 - A claim a decision rests on names its evidence: a command, a file and line, or that it is inferred.
 - Promise no notification that cannot be subscribed to.
+
+### Design
+
+- A cross-cutting concern, for example serialization, authorization or versioning, is solved once,
+  where every caller passes, never remembered per type, endpoint or call site.
+- A boundary nothing outside the repository crosses, such as an unpublished package, is no argument
+  for or against a design.
+- A change is weighed, in this order, against: its spec, brief or change doc, or with none the ask
+  as stated, each criterion met; simplicity, no simpler shape meets them; consistency, it follows
+  the code beside it; no surprises, nothing a reader of the change doc would not expect; no YAGNI,
+  nothing a criterion does not need. A departure from any is a stated deviation.
 
 ### Never
 
@@ -114,8 +124,7 @@ process weight.
    `.config/dotnet-tools.json`: `dotnet build Vion.Dale.Sdk.sln`, then `dotnet test Vion.Dale.Sdk.sln`.
 3. `/check`.
 
-The pull request body follows [`.github/pull_request_template.md`](.github/pull_request_template.md),
-which adds `## Draft items`, `## Spec ids touched` and `## Gates` to the base sections.
+The pull request body follows [`.github/pull_request_template.md`](.github/pull_request_template.md).
 
 ### Reader depth
 
@@ -140,11 +149,6 @@ A new worktree gets nothing copied into it, so it lacks the main checkout's igno
 Build, test, `/cleanup` and `/check` write only inside the checkout they run in, so they work in any
 worktree. The `modbus-smoke` skill binds `127.0.0.1:15020`: one run at a time on this machine,
 whichever checkout it runs from.
-
-### The snapshot bot
-
-CI regenerates `docs/snapshots/*` and commits them onto the pull request head. That commit is
-accepted; pull before the next push.
 
 ## How this file stays true
 
