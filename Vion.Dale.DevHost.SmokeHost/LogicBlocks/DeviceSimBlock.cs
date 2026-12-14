@@ -49,7 +49,7 @@ namespace Vion.Dale.DevHost.SmokeHost.LogicBlocks
         [Presentation(Group = PropertyGroup.Status)]
         public bool Applied { get; private set; }
 
-        [ServiceProperty(Title = "Stellwert angewendet", Unit = "V")]
+        [ServiceProperty(Title = "Stellwert angewendet")]
         [Presentation(Group = PropertyGroup.Status)]
         public double AppliedSetpoint { get; private set; }
 

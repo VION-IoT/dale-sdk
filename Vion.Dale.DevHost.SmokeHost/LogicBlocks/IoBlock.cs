@@ -60,7 +60,7 @@ namespace Vion.Dale.DevHost.SmokeHost.LogicBlocks
         [Presentation(Group = PropertyGroup.Status)]
         public bool ConfirmedActive { get; private set; }
 
-        [ServiceProperty(Title = "Echo bestätigt", Unit = "V")]
+        [ServiceProperty(Title = "Echo bestätigt")]
         [Presentation(Group = PropertyGroup.Status)]
         public double ConfirmedEcho { get; private set; }
 
