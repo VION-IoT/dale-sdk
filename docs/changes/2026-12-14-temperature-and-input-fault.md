@@ -22,7 +22,7 @@ supersedes: none           # path of a superseded change doc, or none
 
 - **Temperature** becomes a contract of its own: `TemperatureInput`, input only, in °C.
 - **A temperature input and an analog input say when their value is not good**: a `fault` beside the
-  value, absent while the value is good, naming one of three reasons.
+  value, absent while the value is good, that is either `OutOfRange` or `Error`.
 - **An analog value is defined**: 0 to 1 of the signal's range, so a block no longer needs to know its
   terminal.
 
@@ -42,24 +42,24 @@ Nothing is built. The wire half is `vion-contracts`' and comes first; this repos
 
 ### Decisions
 
-**(a) Ratified by the operator, 2026-12-12 to 2026-12-14:**
+**(a) Ratified by the operator, 2026-12-12 to 2026-12-14.** `D6` to `D10` answer the question of the same
+number below.
 
 - `D1` — **Temperature is a contract of its own, input only, in °C.** The type fixes the unit.
 - `D2` — **Validity stands beside the value on the temperature contract and on `hw/ai/state`.** On
   `hw/ai/state` it is an added field, absent while the value is good. `hw/ao` gets none.
-- `D3` — **Under range, over range and a sensor or terminal error can be told apart.**
+- `D3` — **A reading past the range and a sensor or terminal error can be told apart.** Under and over
+  range are one reason: the value beside it shows the side. This replaces the first wish for three.
 - `D4` — **An analog value is 0 to 1 of the signal's range**, on inputs and outputs. The block says what
   0 and 1 mean.
 - `D5` — **The provider has no setting for the range.** It normalizes over the terminal type's nominal
   range; a span that differs is a setting of the block.
-
-**(c) Proposed, waiting for the operator** — the question of the same number is below:
-
-- `D6` — A reason, not a flag: `UnderRange`, `OverRange`, `Error`. (question 1)
-- `D7` — A block reads it from a property `Fault`, beside the unchanged `InputChanged`. (question 2)
-- `D8` — A range that runs through zero is −1 to 1, with 0 staying 0. (question 3)
-- `D9` — A provider passes a reading past the range on and never clamps. (question 4)
-- `D10` — The permanent names: `TemperatureInput`, `hw/ti`, `Vion.Dale.Sdk.TemperatureIo`. (question 5)
+- `D6` — **A reason, not a flag: `OutOfRange` or `Error`**, an enum, text on the wire. (question 1)
+- `D7` — **A block reads it from a property `Fault`**, beside the unchanged `InputChanged`. (question 2)
+- `D8` — **A range that runs through zero is −1 to 1**, with 0 staying 0. (question 3)
+- `D9` — **A provider passes a reading past the range on and never clamps. Beside `Error` it sends 0.**
+  (question 4)
+- `D10` — **The permanent names**: `TemperatureInput`, `hw/ti`, `Vion.Dale.Sdk.TemperatureIo`. (question 5)
 
 **(b) Decided here, each with its reason:**
 
@@ -68,13 +68,14 @@ Nothing is built. The wire half is `vion-contracts`' and comes first; this repos
 - `D12` — **`Error` wins when a terminal reports it together with a range bit.** A KL320x reports a
   shorted sensor as under range *and* error. `Error` is the stronger statement: do not use the value.
 - `D13` — **The value is always sent, also beside a fault**, and is finite. A left-out value reads as 0
-  (`AC-IO-005.2`'s prose). Beside `UnderRange` and `OverRange` it is the reading, or the range's end
-  where the hardware clamps. Beside `Error` it is whatever the hardware gives, and means nothing.
+  (`AC-IO-005.2`'s prose). Beside `OutOfRange` it is the reading, or the range's end where the hardware
+  clamps, so it always shows the side.
 - `D14` — **The change event fires for a faulted state too.** `AC-IO-002.7` already says every message
   raises it. A block that does not look at `Fault` therefore sees a faulted value as a plain one, as
   every block does today.
-- `D15` — **The three reasons are a closed set.** A fourth is a breaking change: a runtime that does not
-  know the name cannot decode the message and drops it, and the block keeps its last good value.
+- `D15` — **A reason can be added later: a name a runtime does not know reads as `Error`.** The enum has a
+  converter of its own for that, beside `ModbusDataConverter`, because the standard one throws and the
+  whole message is lost. A departure from how the other enums in `Hw/` are written.
 - `D16` — **An output outside its range is refused by the provider, not clamped**, with `OutOfRange`, as
   `hal-unipi-neuron` does. The SDK keeps passing every finite value on (`AC-IO-007.2`).
 - `D17` — **A digital input gets no fault.** Nothing read so far reports one, and nobody asked. The
@@ -87,14 +88,13 @@ Nothing is built. The wire half is `vion-contracts`' and comes first; this repos
 
 ### Reviewer's questions
 
-Each with the recommendation first.
+All answered; nothing is open. Each with the recommendation first.
 
 1. **(c) A flag or a reason?**
-   - **(a) A reason, one of three (recommended).** A block can go on with a reading just past its range,
-     and still go to its safe state on a broken sensor, where the terminal tells the two apart.
-   - (b) A flag. Simpler, but the two cases look the same, and adding the reason later is a second field.
-   - OUTCOME 2026-12-14, in part: a reason. Open: which reasons to start with, whether under and over
-     range are one, and whether the type is an enum or string constants.
+   - **(a) A reason (recommended).** First proposed as three, `UnderRange`, `OverRange` and `Error`.
+   - (b) A flag. Simpler, but a reading just past its range and a broken sensor look the same.
+   - OUTCOME 2026-12-14: (a), with two reasons, `OutOfRange` and `Error`, as an enum and not string
+     constants.
 2. **(c) How does a block see it?**
    - **(a) A property `Fault` on the input, next to the event (recommended).** Existing blocks keep
      compiling and running. A block can forget to look at it.
@@ -102,7 +102,9 @@ Each with the recommendation first.
      has two events for one message.
    - Changing the existing event is not open before 1.0: releases must stay binary-compatible
      (`SYS-API-003`).
-   - Open 2026-12-14: whether `Fault` is the word.
+   - OUTCOME 2026-12-14: (a), and the word is `Fault`. `Validity` and `Quality` would each need a value
+     for "good", and this is absent while the value is good. BACnet counts a value out of range as a
+     fault too.
 3. **(c) What is a ±10 V signal?**
    - **(a) −1 to 1, with 0 V as 0 (recommended).** Setting an output to 0 then means 0 V. A 0 to 10 V
      sensor reads 0 to 1 on either terminal.
@@ -114,7 +116,7 @@ Each with the recommendation first.
    - **(a) What it measured, such as 1.02, never clamped by the provider (recommended).** A block that
      wants 0 to 1 clamps for itself. Only `fault` says a value is not good; the number alone never does.
    - (b) Always 0 to 1, clamped. Tidier numbers, but the reading is lost.
-   - OUTCOME 2026-12-14, in part: (a). Open: what stands beside an `Error`.
+   - OUTCOME 2026-12-14: (a); beside an `Error` a constant 0.
 5. **(c) The names, which can never change once a block is bound to them?**
    - **(a) Contract type `TemperatureInput`, topic `hw/ti/state`, package `Vion.Dale.Sdk.TemperatureIo`
      (recommended).** They follow `AnalogInput`, `hw/ai` and `AnalogIo`.
@@ -130,9 +132,9 @@ Each with the recommendation first.
 
 ```json
 {"value":0.5}
-{"value":0,"fault":"UnderRange"}
+{"value":0,"fault":"OutOfRange"}
 {"value":21.4}
-{"value":-3276.7,"fault":"Error"}
+{"value":0,"fault":"Error"}
 ```
 
 The first two are `hw/ai/state`, the last two `hw/ti/state`.
@@ -140,15 +142,14 @@ The first two are `hw/ai/state`, the last two `hw/ti/state`.
 | `fault` | means | the value beside it |
 |---|---|---|
 | absent | the value is good | the reading |
-| `UnderRange` | the signal is below its range | the reading, or the lower end where the hardware clamps |
-| `OverRange` | the signal is above its range | the reading, or the upper end where the hardware clamps |
-| `Error` | the sensor or the terminal reports an error, or the terminal cannot be read | finite, and not a measurement |
+| `OutOfRange` | the signal is past its range | a reading to use with care, or the range's end where the hardware clamps |
+| `Error` | the sensor or the terminal reports an error, or the terminal cannot be read | always 0, and not a measurement |
 
 ```csharp
 namespace Vion.Contracts.Hw
 {
-    [JsonConverter(typeof(JsonStringEnumConverter<InputFault>))]
-    public enum InputFault { UnderRange, OverRange, Error }
+    [JsonConverter(typeof(InputFaultConverter))]
+    public enum InputFault { Error, OutOfRange }
 }
 
 namespace Vion.Contracts.Hw.Ai
@@ -166,6 +167,7 @@ namespace Vion.Contracts.Hw.Ti
 
 - Topics: `Topics.Ti = "/hw/ti"` and `Topics.TiState = Ti + "/state"`. No other routing segment contains
   `hw/ti` or is contained in it. State is retained, as for every state on `hw/*`.
+- `InputFaultConverter` writes the name and reads every name but `OutOfRange` as `Error`, by exact text.
 - The ignore condition stands on the property, not on the context: `HwJsonContext` writes nulls
   elsewhere (`"errorMessage":null`), and that form stays.
 
@@ -177,10 +179,11 @@ context:
 | a good value | `{"value":0.5}`, unchanged from today |
 | `fault` absent, or `null` | no fault |
 | today's record reading a message with a fault | the value alone; the fault is ignored |
-| an unknown or empty fault name | `JsonException`: the handler drops the message |
+| a name it does not know, an empty one, or `outOfRange` in the wrong case | `Error` |
+| a fault that is not text, such as `7` | `JsonException`: the handler drops the message |
 
-The last row is why `D15` closes the set. It also bites a producer that writes its JSON by hand: a
-misspelt fault name loses the whole message. Such a producer tests its exact text.
+That ran under the JIT. The NativeAOT binary is `Vion.Contracts.AotProof`'s to prove, in that repository's
+pull request.
 
 ### What a value means
 
@@ -199,15 +202,25 @@ the nominal one of the terminal type, or of the mode it is in:
 
 - The scale is linear in the signal. What 0 and 1 stand for, 0 to 10 bar or 0 to 100 %, is the block's.
 - **A span that is not the terminal's is the block's setting** (`D5`): a 4 to 20 mA sensor on a 0 to 20 mA
-  input reads 0.2 to 1, and no `UnderRange` can be expected from it.
-- **The number never stands for a fault** (`D9`). Many terminals clamp by default, so a wire off a 4 to
-  20 mA input may read exactly 0. Only `fault` tells it from a real 0.
+  input reads 0.2 to 1, and no `OutOfRange` can be expected from it below 4 mA.
+- **The number never stands for a fault** (`D9`). Many terminals clamp by default, so a signal below 4 mA
+  may read exactly 0. Only `fault` tells it from a real 0.
+- **The side of an `OutOfRange` is read off the value**: at or below the lower end, or at or above the
+  upper one.
+- **`OutOfRange` can be a broken wire.** A KL3458's manual names only the under-range bit for its 4 to
+  20 mA input, so a wire off may look like a signal just under 4 mA. Whether it also sets the error bit is
+  a test on the bench. A block for which that matters treats both reasons alike.
 - **A signal resting on the end of its range is not a fault.** A 4 to 20 mA sensor at zero moves around
-  4 mA. The provider says `UnderRange` only beyond what its terminal's tolerance explains.
+  4 mA. The provider says `OutOfRange` only beyond what its terminal's tolerance explains.
 - **An output's state** is the value applied, on the same scale. A set outside the range is refused
   (`D16`).
 
 **Temperature.** Degrees Celsius, as measured: not normalized, not clamped.
+
+**Beside `Error`, 0.** What the hardware gives can mislead: a shorted sensor on a KL320x reads −3276.7 °C,
+and past the upper limit it goes on calculating. A loose wire would also send a new value with every
+jitter, and a terminal that cannot be read has none. The cost: a block that does not look at `Fault` takes
+0 °C for a reading and may heat. The documentation's samples therefore always look at it.
 
 **A fault is not a sign of life.** A provider that stops says nothing more, and its last retained state
 stays. Its health is where that shows, as today.
@@ -340,11 +353,11 @@ Each in its own repository and its own change; nothing is filed.
 | `service-provider-sdk-dotnet` | the new `Vion.Contracts`; `hw/ti/state` in its list of untraced topics (`ServiceProviderClient.cs`, `UntracedTopics`) |
 | `hal-unipi-neuron` | values become 0 to 1, with deadband and range check on that scale; its contracts per mode, `AI010V` and `AI020mA`, are looked at again; a fault where its input can tell |
 | `hal-sim` | its free number follows the definition; a temperature channel and a fault to set by hand |
-| `hal-twincat` | temperature terminals on `hw/ti`; analog terminals divide by 32767; status bits into `fault` (`D12`); its contract check pins the exact JSON |
+| `hal-twincat` | temperature terminals on `hw/ti`; analog terminals divide by 32767; status bits into `fault` (`D12`), 0 beside `Error`; its contract check pins the exact JSON |
 | `hal-raspberry`, `hal-waveshare-ipcbox` | nothing: digital and Modbus only |
 | `dale` | the two package versions; no code (inferred) |
 | `cloud-api`, `mesh`, `dashboard` | nothing found: the contract type is a free string there (`git grep`, 2026-12-14) |
-| `documentation` | `sdk/services.md`: the interface table, which shows a temperature sensor as an analog input, and the sample that does the same. `sdk/service-provider-protocol.md`: contract types, topics, records, the meaning of a value, the fault. `sdk/testing.md`: the kit. `sdk/scenarios.md`: driving a fault |
+| `documentation` | `sdk/services.md`: the interface table, which shows a temperature sensor as an analog input, and the sample that does the same. `sdk/service-provider-protocol.md`: contract types, topics, records, the meaning of a value, the fault. Every sample looks at `Fault`. `sdk/testing.md`: the kit. `sdk/scenarios.md`: driving a fault |
 | `architecture` | `concepts/hardware-abstraction-layer.md` (five families; "`{"value":…}` and nothing else"), `concepts/service-providers.md`, `libraries/vion-contracts.md` (the same sentence), `libraries/dale-sdk.md`; a decision record for `D1` to `D4` |
 
 ### Alternatives considered
@@ -357,8 +370,12 @@ Each in its own repository and its own change; nothing is filed.
   overlook. Two inputs that work differently for the same thing cost more.
 - **`value` left out, or null, beside an error.** Today's runtime reads a left-out value as 0 and drops a
   null.
-- **An unknown fault name read as `Error`.** Safer than a dropped message, but it needs a converter of its
-  own where every enum on this wire uses the standard one.
+- **Three reasons, under and over range apart.** The value already shows the side, as OPC UA keeps one
+  code and gives the side separately.
+- **String constants in place of an enum.** A misspelt one compiles, and a block cannot tell a name that is
+  new from one that is wrong.
+- **What the hardware gives, or the last good value, beside an `Error`.** The first can look plausible; the
+  second hides the failure.
 
 ---
 
@@ -374,9 +391,9 @@ Each in its own repository and its own change; nothing is filed.
 
 ## Spec delta (to distill)
 
-> Written on the recommendations. An answer that differs changes the lines it touches before any code.
 > What an analog value means mints no criterion: the SDK interprets no value, so no test here could prove
-> it. It is prose on the page, and `AC-IO-007.2` proves that a value past the range passes unaltered.
+> it. It is prose on the page, and `AC-IO-007.2` proves that a value past the range passes unaltered. How an
+> unknown reason reads is `vion-contracts`' to test, where the converter is.
 
 - MODIFIED AC-IO-001.1 -> docs/specs/io.md : THE SYSTEM SHALL give each face exactly the members its direction needs — an input face one change event and no operation, an output face one command and one change event, an input provider face one operation and no event, and an output provider face one command event and one confirmation — and SHALL give an analog and a temperature input face, beyond that, the fault of the last state received, and their provider faces the same operation with a fault.
 - MODIFIED AC-IO-005.3 -> docs/specs/io.md : THE SYSTEM SHALL read a state message's value, on an analog and a temperature input also its fault, and no other field of its payload, taking the contract identity from the topic.
@@ -397,10 +414,11 @@ Each in its own repository and its own change; nothing is filed.
 
 > One-commit tasks, each tagged with ≥1 AC id. They live and die with this change doc.
 
-**In `vion-contracts`, first, its own pull request and release:** `InputFault`, the field on
-`AiStatePayload`, `TiStatePayload`, the two topics, the entries in `HwJsonContext`, the exact-JSON tests,
-the round-trips in `Vion.Contracts.AotProof`, the definition on the three analog records, and that
-repository's `CLAUDE.md`, which says a state payload is `{"value":…}` and nothing more.
+**In `vion-contracts`, first, its own pull request and release:** `InputFault` and its converter, the field
+on `AiStatePayload`, `TiStatePayload`, the two topics, the entries in `HwJsonContext`, the exact-JSON tests,
+the round-trips in `Vion.Contracts.AotProof` with an unknown reason among them, the definition on the three
+analog records, and that repository's `CLAUDE.md`, which says a state payload is `{"value":…}` and nothing
+more.
 
 **Here:**
 
