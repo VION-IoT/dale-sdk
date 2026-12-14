@@ -90,7 +90,7 @@ namespace Vion.Dale.Sdk.AnalogIo.Test
         }
 
         [TestMethod]
-        [TestProperty("spec", "AC-IO-010.4")]
+        [TestProperty("spec", "AC-IO-011.4")]
         [DataRow(0.0, InputFault.Error)]
         [DataRow(-0.2, InputFault.OutOfRange)]
         public void DeliverDrivenFaultToInput(double driven, InputFault fault)

@@ -34,7 +34,7 @@ namespace Vion.Dale.Sdk.TemperatureIo.Test.Input
         }
 
         [TestMethod]
-        [TestProperty("spec", "AC-IO-010.3")]
+        [TestProperty("spec", "AC-IO-011.3")]
         public void ReportNoFaultBeforeFirstState()
         {
             // Arrange / Act
@@ -45,7 +45,7 @@ namespace Vion.Dale.Sdk.TemperatureIo.Test.Input
         }
 
         [TestMethod]
-        [TestProperty("spec", "AC-IO-010.1")]
+        [TestProperty("spec", "AC-IO-011.1")]
         [DataRow(0.0, InputFault.Error)]
         [DataRow(850.1, InputFault.OutOfRange)]
         public void ReportFaultOfValueWhenInputChangedRaised(double value, InputFault fault)
@@ -63,7 +63,7 @@ namespace Vion.Dale.Sdk.TemperatureIo.Test.Input
         }
 
         [TestMethod]
-        [TestProperty("spec", "AC-IO-010.2")]
+        [TestProperty("spec", "AC-IO-011.2")]
         public void ReportNoFaultOnceStateCarriesNone()
         {
             // Arrange

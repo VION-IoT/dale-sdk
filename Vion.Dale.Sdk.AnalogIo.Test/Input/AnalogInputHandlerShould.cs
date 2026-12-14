@@ -195,7 +195,7 @@ namespace Vion.Dale.Sdk.AnalogIo.Test.Input
         }
 
         [TestMethod]
-        [TestProperty("spec", "AC-IO-010.2")]
+        [TestProperty("spec", "AC-IO-011.2")]
         [DataRow("""{"value":4.2}""", DisplayName = "no fault member")]
         [DataRow("""{"value":4.2,"fault":null}""", DisplayName = "a fault that is null")]
         public void ForwardNoFaultWhenStateCarriesNone(string document)

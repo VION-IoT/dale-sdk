@@ -31,7 +31,7 @@ Nothing is built. The wire half is `vion-contracts`' and comes first; this repos
 ### Spec implications
 
 - [`io.md`](../specs/io.md) grows from two packages to three. The face table, the contract names, the
-  mirror rule and the counts follow. It gains § The fault (`AC-IO-010.*`) and, as prose, what an analog
+  mirror rule and the counts follow. It gains § The fault (`AC-IO-011.*`) and, as prose, what an analog
   value and a temperature mean. `AC-IO-001.1`, `005.3` and `007.1` are `MODIFIED`.
 - [`testkit.md`](../specs/testkit.md): a third I/O kit. `AC-TKIT-006.1`, `007.1`, `007.2` and `007.3`
   are `MODIFIED`.
@@ -400,6 +400,14 @@ Each in its own repository and its own change; nothing is filed.
 - 2026-12-14: the DevHost's page takes the number out of a value that carries a fault, and its scenario
   editor shows such a value as JSON. Both showed an empty field. The analog field had the same gap and is
   fixed with it; no other scalar contract carries a second member.
+- 2026-12-14: the page's number field drives on a change and no longer on leaving the field. It sends a bare
+  number, so tabbing through a faulted input made its value good.
+- 2026-12-14: the fault's criteria are `AC-IO-011.*`, not `010.*` as first drafted: `AC-IO-010.1` was published
+  with another meaning and removed in `2026-09-06-unify-tier2`.
+- 2026-12-14: "No block uses the contract" (Order of releases) does not hold for `Vion.Examples.Energy`.
+  `BatterySimulation` and `PhotovoltaicsSimulation` set an analog output from 0 to 100. Siblings handed off: they
+  build against the published SDK and a merged example is uploaded, so they follow with the example bump after
+  the release.
 
 ---
 
@@ -412,10 +420,10 @@ Each in its own repository and its own change; nothing is filed.
 - MODIFIED AC-IO-001.1 -> docs/specs/io.md : THE SYSTEM SHALL give each face exactly the members its direction needs — an input face one change event and no operation, an output face one command and one change event, an input provider face one operation and no event, and an output provider face one command event and one confirmation — and SHALL give an analog and a temperature input face, beyond that, the fault of the last state received, and their provider faces the same operation with a fault.
 - MODIFIED AC-IO-005.3 -> docs/specs/io.md : THE SYSTEM SHALL read a state message's value, on an analog and a temperature input also its fault, and no other field of its payload, taking the contract identity from the topic.
 - MODIFIED AC-IO-007.1 -> docs/specs/io.md : THE SYSTEM SHALL carry one bare value on each message of a face — a truth value on a digital face, a real number on an analog or a temperature one — with no unit, range, scale, deadband or timestamp alongside it, and SHALL carry a fault alongside it on an analog and a temperature input alone.
-- ADDED AC-IO-010.1 -> docs/specs/io.md : WHEN a state carrying a fault reaches an analog or a temperature input THE SYSTEM SHALL raise the face's change event with the state's value, the face already reporting that fault when the event is raised.
-- ADDED AC-IO-010.2 -> docs/specs/io.md : WHEN a state carrying no fault reaches an analog or a temperature input THE SYSTEM SHALL report no fault on the face, whatever it reported before, a state whose fault is null included.
-- ADDED AC-IO-010.3 -> docs/specs/io.md : WHILE an analog or a temperature input has received no state THE SYSTEM SHALL report no fault on the face.
-- ADDED AC-IO-010.4 -> docs/specs/io.md : WHEN an analog or a temperature input provider drives a value with a fault THE SYSTEM SHALL deliver both to the paired input.
+- ADDED AC-IO-011.1 -> docs/specs/io.md : WHEN a state carrying a fault reaches an analog or a temperature input THE SYSTEM SHALL raise the face's change event with the state's value, the face already reporting that fault when the event is raised.
+- ADDED AC-IO-011.2 -> docs/specs/io.md : WHEN a state carrying no fault reaches an analog or a temperature input THE SYSTEM SHALL report no fault on the face, whatever it reported before, a state whose fault is null included.
+- ADDED AC-IO-011.3 -> docs/specs/io.md : WHILE an analog or a temperature input has received no state THE SYSTEM SHALL report no fault on the face.
+- ADDED AC-IO-011.4 -> docs/specs/io.md : WHEN an analog or a temperature input provider drives a value with a fault THE SYSTEM SHALL deliver both to the paired input.
 - MODIFIED AC-SCEN-008.3 -> docs/specs/scenarios.md : THE SYSTEM SHALL round-trip a single-parameter wire struct as its bare scalar in both directions while no other member of it is set, and as a JSON object carrying the members that are set otherwise, and SHALL report it as having no addressable field leaf.
 - MODIFIED AC-TKIT-006.1 -> docs/specs/testkit.md : THE SYSTEM SHALL raise on an input face, an output face and an output provider face the event that face declares, carrying the given value, in every I/O kit whose package has that face, SHALL let a test raise an analog and a temperature input with a fault beside the value, and SHALL offer no raise helper for an input provider face.
 - MODIFIED AC-TKIT-007.1 -> docs/specs/testkit.md : THE SYSTEM SHALL assert that an output face was set, an output provider confirmed or an input provider drove a value, in every I/O kit whose package has that face, treating an omitted face as any face of that kind and an omitted value as any value, and SHALL refuse a face that is not the implementation the SDK ships.
@@ -439,14 +447,14 @@ more.
 - `T-001` (`AC-IO-007.2`): take the new `Vion.Contracts`; the definition on `IAnalogInput`,
   `IAnalogOutput` and their provider faces.
 - `T-002` (`AC-SCEN-008.3`): the codec keeps a set member beside a single-parameter struct's value.
-- `T-003` (`AC-IO-001.1`, `005.3`, `007.1`, `010.1`–`010.4`): the fault through the analog input, its
+- `T-003` (`AC-IO-001.1`, `005.3`, `007.1`, `011.1`–`011.4`): the fault through the analog input, its
   handler and its provider face.
 - `T-004` (the same, with the temperature rows of `AC-IO-001.*` to `009.*`): `Vion.Dale.Sdk.TemperatureIo`
   and its tests; the solution, the release roster (`SYS-REL-001`, `scripts/set-version.ps1`), the
   analyzer-wiring tests and the DevHost's reference.
 - `T-005` (`AC-TKIT-006.1`, `007.1`–`007.3`): the temperature kit and its tests, and the analog kit's
   overload.
-- `T-006` (`AC-IO-010.4`, `AC-SCEN-008.3`): the SmokeHost reads a temperature and drives a fault through a
+- `T-006` (`AC-IO-011.4`, `AC-SCEN-008.3`): the SmokeHost reads a temperature and drives a fault through a
   pair, with a committed scenario; `IoBlock`'s level loses its unit `V`; the DevHost page's field and badge.
 - `T-007`: distill the delta, with [`simulator-authoring.md`](../simulator-authoring.md)'s table of faces,
   the `README.md` package table and `releasing.md`'s package list, then archive.

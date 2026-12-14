@@ -4,7 +4,7 @@
   "topology": "sensor-fault",
   "title": "Input fault — a broken temperature sensor through a pair, and an analog fault from a scenario",
   "description": "The two ways a fault reaches an input. First through a wire: the topology pairs Boiler.Sensor with SensorSim.SensorChannel, the simulator drives 20 °C and the boiler heats. The bench breaks the sensor with a knob on the simulator, which drives 0 with an error: the fault arrives beside the value, the boiler stops heating and keeps its last good reading instead of taking 0 for a temperature. Repaired, the next good value clears the fault. Then from a step: an analog input takes a JSON object carrying value and fault, and the bare number after it is a good value again.",
-  "specs": ["smoke", "hal", "pairing", "AC-IO-010.4", "AC-SCEN-008.3"],
+  "specs": ["smoke", "hal", "pairing", "AC-IO-011.4", "AC-SCEN-008.3"],
   "watch": ["Boiler.Temperature", "Boiler.TemperatureFault", "Boiler.IsHeating", "IoBlock.CurrentLevel", "IoBlock.LevelFault"],
   "steps": [
     { "waitUntil": { "property": "Boiler.IsHeating", "equals": true }, "timeoutSeconds": 5, "label": "the simulated 20 °C arrive through the pair, and the boiler heats" },

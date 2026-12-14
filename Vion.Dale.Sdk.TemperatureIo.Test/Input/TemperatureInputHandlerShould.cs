@@ -193,7 +193,7 @@ namespace Vion.Dale.Sdk.TemperatureIo.Test.Input
         }
 
         [TestMethod]
-        [TestProperty("spec", "AC-IO-010.2")]
+        [TestProperty("spec", "AC-IO-011.2")]
         [DataRow("""{"value":21.4}""", DisplayName = "no fault member")]
         [DataRow("""{"value":21.4,"fault":null}""", DisplayName = "a fault that is null")]
         public void ForwardNoFaultWhenStateCarriesNone(string document)

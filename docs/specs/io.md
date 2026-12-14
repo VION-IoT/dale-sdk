@@ -333,31 +333,31 @@ and is absent while the value is good; it is `Vion.Contracts`' `InputFault`, one
 | `OutOfRange` | the signal is past its range | a reading to use with care, or the range's end where the hardware clamps; it shows the side |
 | `Error` | the sensor or the terminal reports an error, or the terminal cannot be read | 0, and not a measurement |
 
-- `AC-IO-010.1` (Event-driven): WHEN a state carrying a fault reaches an analog or a temperature
+- `AC-IO-011.1` (Event-driven): WHEN a state carrying a fault reaches an analog or a temperature
   input THE SYSTEM SHALL raise the face's change event with the state's value, the face already
   reporting that fault when the event is raised.
-- `AC-IO-010.2` (Event-driven): WHEN a state carrying no fault reaches an analog or a temperature
+- `AC-IO-011.2` (Event-driven): WHEN a state carrying no fault reaches an analog or a temperature
   input THE SYSTEM SHALL report no fault on the face, whatever it reported before, a state whose
   fault is null included.
-- `AC-IO-010.3` (State-driven): WHILE an analog or a temperature input has received no state THE
+- `AC-IO-011.3` (State-driven): WHILE an analog or a temperature input has received no state THE
   SYSTEM SHALL report no fault on the face.
-- `AC-IO-010.4` (Event-driven): WHEN an analog or a temperature input provider drives a value with a
+- `AC-IO-011.4` (Event-driven): WHEN an analog or a temperature input provider drives a value with a
   fault THE SYSTEM SHALL deliver both to the paired input.
 
-`AC-IO-010.1` orders the two so that a handler of `InputChanged` reads the fault of the value it was
+`AC-IO-011.1` orders the two so that a handler of `InputChanged` reads the fault of the value it was
 given. The event fires for a faulted state as for any other (`AC-IO-002.7`), so **a block that does
 not look at `Fault` takes a faulted value for a good one** — beside `Error` it takes 0, and a block
 reading a temperature may heat on it. The number alone never says that it is not good: hardware that
 clamps reads exactly 0 for a signal below its range.
 
-`AC-IO-010.2` makes the fault a property of the last state and not a latch. A block that wants to hold
+`AC-IO-011.2` makes the fault a property of the last state and not a latch. A block that wants to hold
 a fault, or to wait before it trusts a value again, does so itself.
 
-`AC-IO-010.3`'s null is the same one a good value gives. A block that must tell "good" from "nothing
+`AC-IO-011.3`'s null is the same one a good value gives. A block that must tell "good" from "nothing
 yet" notes that an event came. A fault is no sign of life either: a provider that stops says nothing
 more, and its last state stays.
 
-`AC-IO-010.4` is the simulator's side. `IAnalogInputProvider` was published without the operation, so
+`AC-IO-011.4` is the simulator's side. `IAnalogInputProvider` was published without the operation, so
 there it has a default body, and an implementation that does not override it throws
 `NotSupportedException`: driving the value alone would turn a fault into a good value without a word.
 
@@ -435,7 +435,7 @@ commit, or the change doc says why not.
 
 **Digital against analog.** What the diff legitimately still shows, after normalising
 `Digital`/`Analog` and the payload type names, is the value type itself, `bool` against `double`;
-the fault on the analog input, its message, its handler and its provider face (`AC-IO-010.*`), which
+the fault on the analog input, its message, its handler and its provider face (`AC-IO-011.*`), which
 a digital input has none of because no known hardware reports one; what the analog
 documentation says a value means; the analog output handler's refusal of a non-finite command
 (`AC-IO-007.3`), which a truth value has no counterpart for; the English article each package's noun

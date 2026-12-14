@@ -45,7 +45,7 @@ namespace Vion.Dale.Sdk.TemperatureIo.Test
         }
 
         [TestMethod]
-        [TestProperty("spec", "AC-IO-010.4")]
+        [TestProperty("spec", "AC-IO-011.4")]
         [DataRow(0.0, InputFault.Error)]
         [DataRow(850.1, InputFault.OutOfRange)]
         public void DeliverDrivenFaultToInput(double driven, InputFault fault)
