@@ -17,7 +17,7 @@ namespace Vion.Dale.DevHost.Scenarios
     ///         for the inbound the service provider delivers — so the resolver <em>and</em>
     ///         <c>dale scenario validate</c> — which sees only an exported configuration, never a loaded
     ///         assembly — can judge a step before a run. An <b>empty</b> list means the wire struct round-trips
-    ///         as a bare scalar (the codec's single-field unwrap), so it has no addressable field.
+    ///         as a bare scalar (the codec's single-parameter unwrap), so it has no addressable field.
     ///     </para>
     ///     <para>
     ///         The two keys carry different weight, because the two operations refuse for different reasons.

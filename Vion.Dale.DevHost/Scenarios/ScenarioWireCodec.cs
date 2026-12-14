@@ -58,8 +58,9 @@ namespace Vion.Dale.DevHost.Scenarios
         /// <summary>
         ///     The scalar field leaves of the inbound a <c>serviceProviderSet</c> delivers on this contract, or
         ///     null when the contract declares no inbound — which is what makes it undrivable. EMPTY when the
-        ///     inbound round-trips as a bare scalar (the single-field unwrap below), the shape a digital input
-        ///     and an output confirmation both take.
+        ///     inbound round-trips as a bare scalar (the single-parameter unwrap below), the shape a digital input
+        ///     and an output confirmation both take. A member beside that scalar, such as an input's fault, is
+        ///     carried but is no leaf.
         /// </summary>
         public IReadOnlyList<string>? InputFieldPaths
         {
@@ -69,8 +70,9 @@ namespace Vion.Dale.DevHost.Scenarios
         /// <summary>
         ///     The scalar field leaves a <c>serviceProviderExpect</c> <c>field</c> may address on this
         ///     contract's outbound command, or null when the contract has no outbound (an input). EMPTY when
-        ///     the outbound round-trips as a bare scalar (the single-field unwrap below) — such an output is
-        ///     asserted directly, with no field.
+        ///     the outbound round-trips as a bare scalar (the single-parameter unwrap below) — such an output is
+        ///     asserted directly, with no field, as long as no other member of it is set: a command that carries
+        ///     one is an object, which no step can assert.
         /// </summary>
         public IReadOnlyList<string>? OutputFieldPaths
         {
