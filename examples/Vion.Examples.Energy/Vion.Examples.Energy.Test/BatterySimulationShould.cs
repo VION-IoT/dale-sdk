@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Extensions.Time.Testing;
+using Vion.Dale.Sdk.AnalogIo.TestKit;
 using Vion.Dale.Sdk.TestKit;
 using Vion.Examples.Energy.Contracts;
 using Vion.Examples.Energy.LogicBlocks;
@@ -13,7 +14,7 @@ namespace Vion.Examples.Energy.Test
         {
             _sut = new BatterySimulation(_timeProvider, LogicBlockTestHelper.CreateLoggerMock().Object);
             _sut.Capacity = 100; // 100 kWh
-            _sut.InitializeForTest();
+            _testContext = _sut.InitializeForTest();
         }
 
         private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026,
@@ -25,6 +26,8 @@ namespace Vion.Examples.Energy.Test
                                                                                  TimeSpan.Zero));
 
         private readonly BatterySimulation _sut;
+
+        private readonly LogicBlockTestContext<BatterySimulation> _testContext;
 
         private void AdvanceTime(TimeSpan offset)
         {
@@ -186,6 +189,25 @@ namespace Vion.Examples.Energy.Test
 
             // 10 kWh into 100 kWh battery → 10%
             Assert.Equal(10.0, _sut.StateOfCharge, 1);
+        }
+
+        // --- OnTimer: analog output ---
+
+        [Theory]
+        [InlineData(1, 0.1)]
+        [InlineData(5, 0.5)]
+        public void OnTimer_SetStateOfChargeOutputToShareOfCapacity(double chargingHours, double expectedShare)
+        {
+            // Arrange
+            WarmUp();
+            _sut.HandleCommand(new ControllableElectricityBufferContract.Command(10.0, 0.0));
+            AdvanceTime(TimeSpan.FromHours(chargingHours));
+
+            // Act
+            _sut.OnTimer();
+
+            // Assert
+            _testContext.VerifyAnalogOutputSet(_sut.StateOfChargeOutput, expectedShare, 0.001);
         }
     }
 }

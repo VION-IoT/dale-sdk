@@ -121,7 +121,8 @@ namespace Vion.Examples.Energy.LogicBlocks
 
                 EnergySuppliedTotal += energyIncrement;
                 ActivePowerSupplying = newActivePower;
-                ActivePowerPercentageOutput.Set(Math.Clamp(PeakActivePower > 0 ? ActivePowerSupplying / PeakActivePower * 100 : 0, 0, 100));
+                // An analog output takes a share of its range, 0 to 1. The name stays, because topologies map it.
+                ActivePowerPercentageOutput.Set(Math.Clamp(PeakActivePower > 0 ? ActivePowerSupplying / PeakActivePower : 0, 0, 1));
 
                 _logger.LogDebug("Energy increment: {EnergyInc:F6} kWh", energyIncrement);
 
