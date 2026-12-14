@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Vion.Contracts.Hw;
 using Vion.Dale.Sdk.Abstractions;
 using Vion.Dale.Sdk.Configuration.Contract;
 using Vion.Dale.Sdk.Core;
@@ -32,8 +33,13 @@ namespace Vion.Dale.Sdk.AnalogIo.Input
         /// <inheritdoc />
         public void Drive(double value)
         {
-            LogSendingAnalogInputChange(LogicBlockContractId, value);
-            SendToContractHandler(new ContractMessage<AnalogInputChanged>(LogicBlockContractId, new AnalogInputChanged(value)));
+            Send(new AnalogInputChanged(value));
+        }
+
+        /// <inheritdoc />
+        public void Drive(double value, InputFault fault)
+        {
+            Send(new AnalogInputChanged(value) { Fault = fault });
         }
 
         /// <summary>
@@ -43,7 +49,13 @@ namespace Vion.Dale.Sdk.AnalogIo.Input
         {
         }
 
-        [LoggerMessage(Level = LogLevel.Debug, Message = "Sending analog input change (LogicBlockContractId={LogicBlockContractId}, Value={Value})")]
-        private partial void LogSendingAnalogInputChange(LogicBlockContractId logicBlockContractId, double value);
+        private void Send(AnalogInputChanged change)
+        {
+            LogSendingAnalogInputChange(LogicBlockContractId, change.Value, change.Fault);
+            SendToContractHandler(new ContractMessage<AnalogInputChanged>(LogicBlockContractId, change));
+        }
+
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Sending analog input change (LogicBlockContractId={LogicBlockContractId}, Value={Value}, Fault={Fault})")]
+        private partial void LogSendingAnalogInputChange(LogicBlockContractId logicBlockContractId, double value, InputFault? fault);
     }
 }

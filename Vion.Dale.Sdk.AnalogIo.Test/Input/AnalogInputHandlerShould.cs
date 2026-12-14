@@ -1,5 +1,6 @@
 using System.Linq;
 using Microsoft.Extensions.Logging.Abstractions;
+using Vion.Contracts.Hw;
 using Vion.Contracts.Hw.Ai;
 using Vion.Contracts.Hw.Ao;
 using Vion.Contracts.Hw.Di;
@@ -109,6 +110,7 @@ namespace Vion.Dale.Sdk.AnalogIo.Test.Input
         [DataRow("""{"value":"NaN"}""", DisplayName = "not a number spelled as a named literal")]
         [DataRow("""{"value":"Infinity"}""", DisplayName = "positive infinity spelled as a named literal")]
         [DataRow("""{"value":"-Infinity"}""", DisplayName = "negative infinity spelled as a named literal")]
+        [DataRow("""{"value":4.2,"fault":7}""", DisplayName = "a fault that is not a name")]
         public void ForwardNothingWhenPayloadUndecodable(string document)
         {
             // Arrange — every row carries this topic's own label, so the decode is the only thing left to
@@ -172,6 +174,42 @@ namespace Vion.Dale.Sdk.AnalogIo.Test.Input
             var forwarded = Assert.ContainsSingle(_harness.Forwarded<AnalogInputChanged>());
             Assert.AreEqual(HandlerHarness.BlockContract, forwarded.LogicBlockContractId);
             Assert.AreEqual(4.2, forwarded.Data.Value);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-IO-005.3")]
+        [DataRow("""{"value":0,"fault":"Error"}""", 0.0, InputFault.Error)]
+        [DataRow("""{"value":1.02,"fault":"OutOfRange"}""", 1.02, InputFault.OutOfRange)]
+        public void ForwardFaultBesideValue(string document, double expectedValue, InputFault expectedFault)
+        {
+            // Arrange
+            _harness.Link(_sut);
+
+            // Act
+            _harness.Send(_sut, HandlerHarness.MqttMessage(HandlerHarness.StateTopic(Topics.AiState), HandlerHarness.Document(document, nameof(AiStatePayload))));
+
+            // Assert
+            var forwarded = Assert.ContainsSingle(_harness.Forwarded<AnalogInputChanged>());
+            Assert.AreEqual(expectedValue, forwarded.Data.Value);
+            Assert.AreEqual(expectedFault, forwarded.Data.Fault);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-IO-010.2")]
+        [DataRow("""{"value":4.2}""", DisplayName = "no fault member")]
+        [DataRow("""{"value":4.2,"fault":null}""", DisplayName = "a fault that is null")]
+        public void ForwardNoFaultWhenStateCarriesNone(string document)
+        {
+            // Arrange
+            _harness.Link(_sut);
+
+            // Act
+            _harness.Send(_sut, HandlerHarness.MqttMessage(HandlerHarness.StateTopic(Topics.AiState), HandlerHarness.Document(document, nameof(AiStatePayload))));
+
+            // Assert
+            var forwarded = Assert.ContainsSingle(_harness.Forwarded<AnalogInputChanged>());
+            Assert.AreEqual(4.2, forwarded.Data.Value);
+            Assert.IsNull(forwarded.Data.Fault);
         }
 
         [TestMethod]
