@@ -13,7 +13,7 @@ namespace Vion.Dale.Sdk.TemperatureIo.Input
     ///     <see cref="Fault" /> before using it. Beside <c>InputFault.Error</c> the value is 0 and is not a
     ///     measurement, so a block that skips the check takes it for 0 °C. Beside <c>InputFault.OutOfRange</c> it is
     ///     what was measured, or the range's end where the hardware clamps, so it shows which side; a broken wire can
-    ///     look like this. <see cref="InputChanged" /> is raised for such a value too.
+    ///     look like this. The change event is raised for such a value too.
     /// </remarks>
     [PublicApi]
     [ServiceProviderContractType("TemperatureInput")]

@@ -16,7 +16,7 @@ namespace Vion.Dale.Sdk.AnalogIo.Input
     ///     never says that it is not good: look at <see cref="Fault" /> before using it. Beside
     ///     <c>InputFault.Error</c> the value is 0 and is not a measurement. Beside <c>InputFault.OutOfRange</c> it is
     ///     what was measured, or the range's end where the hardware clamps, so it shows which side; a broken wire can
-    ///     look like this. <see cref="InputChanged" /> is raised for such a value too.
+    ///     look like this. The change event is raised for such a value too.
     /// </remarks>
     [PublicApi]
     [ServiceProviderContractType("AnalogInput")]
