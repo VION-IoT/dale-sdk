@@ -1,6 +1,6 @@
 ---
 slug: temperature-and-input-fault
-status: in-flight          # proposed | in-flight | parked | archived
+status: archived
 blocked-on: none           # for parked docs: what's blocking + ref
 areas: IO, TKIT, SCEN
 author: Jonas Bertsch (drafted in a Claude session)
@@ -30,14 +30,14 @@ Nothing is built. The wire half is `vion-contracts`' and comes first; this repos
 
 ### Spec implications
 
-- [`io.md`](../specs/io.md) grows from two packages to three. The face table, the contract names, the
+- [`io.md`](../../specs/io.md) grows from two packages to three. The face table, the contract names, the
   mirror rule and the counts follow. It gains § The fault (`AC-IO-011.*`) and, as prose, what an analog
   value and a temperature mean. `AC-IO-001.1`, `005.3` and `007.1` are `MODIFIED`.
-- [`testkit.md`](../specs/testkit.md): a third I/O kit. `AC-TKIT-006.1`, `007.1`, `007.2` and `007.3`
+- [`testkit.md`](../../specs/testkit.md): a third I/O kit. `AC-TKIT-006.1`, `007.1`, `007.2` and `007.3`
   are `MODIFIED`.
-- [`scenarios.md`](../specs/scenarios.md): `AC-SCEN-008.3` is `MODIFIED`, because the wire codec would
+- [`scenarios.md`](../../specs/scenarios.md): `AC-SCEN-008.3` is `MODIFIED`, because the wire codec would
   lose a fault between two paired blocks.
-- [`spec-process.md`](../spec-process.md) § The roster: the `IO` row names the third package. No new
+- [`spec-process.md`](../../spec-process.md) § The roster: the `IO` row names the third package. No new
   area: the package is the same design again.
 
 ### Decisions
@@ -81,7 +81,7 @@ number below.
 - `D17` — **A digital input gets no fault.** Nothing read so far reports one, and nobody asked. The
   mirror rule wants the reason stated; `io.md` § The mirror lists the difference.
 - `D18` — **No scaling helper.** `low + value * (high - low)` is one line, and
-  [`sdk-surface-conventions.md`](../sdk-surface-conventions.md) § 1 keeps such sugar out.
+  [`sdk-surface-conventions.md`](../../sdk-surface-conventions.md) § 1 keeps such sugar out.
 - `D19` — **One document, here.** The platform's rule for work across two repositories is a spec in the
   architecture repository. The operator asked for a change doc; `vion-contracts` has no place for one,
   and most of the work is here.
@@ -262,7 +262,7 @@ Boiler.InputChanged += (_, celsius) =>
 - `Fault` is set before the event is raised, so a handler reads the fault of the value it was given. The
   next good state clears it. Before the first state it is null, and there is no value either.
 - On `IAnalogInput` the member needs its default body, or package validation refuses the release
-  (`CP0006`, [`releasing.md`](../releasing.md)). `ITemperatureInput` is new and needs none.
+  (`CP0006`, [`releasing.md`](../../releasing.md)). `ITemperatureInput` is new and needs none.
 - Tried in a scratch clone with a stand-in enum, packing `Vion.Dale.Sdk.AnalogIo` against 0.17.2: the
   member with a default body and the init-only property on the message pass; the member without a body
   fails with `CP0006`, and so does giving `InputChanged` another type.
@@ -456,5 +456,5 @@ more.
   overload.
 - `T-006` (`AC-IO-011.4`, `AC-SCEN-008.3`): the SmokeHost reads a temperature and drives a fault through a
   pair, with a committed scenario; `IoBlock`'s level loses its unit `V`; the DevHost page's field and badge.
-- `T-007`: distill the delta, with [`simulator-authoring.md`](../simulator-authoring.md)'s table of faces,
+- `T-007`: distill the delta, with [`simulator-authoring.md`](../../simulator-authoring.md)'s table of faces,
   the `README.md` package table and `releasing.md`'s package list, then archive.
