@@ -16,8 +16,9 @@ namespace Vion.Dale.DevHost.Scenarios
     ///     matches from a scenario JSON value (drive), and decodes an output command back to a JSON value (assert).
     ///     Reflects over the declared wire <see cref="Type" /> — the DevHost never references a consumer's wire
     ///     structs. Test-only: it produces the SAME CLR wire payload the production handler forwards, just sourced
-    ///     from a scenario's JSON value instead of an MQTT frame. A single-field wire struct round-trips
-    ///     as its scalar field (so a digital input is driven by <c>true</c>); a multi-field struct as a JSON object.
+    ///     from a scenario's JSON value instead of an MQTT frame. A single-parameter wire struct
+    ///     round-trips as its scalar (so a digital input is driven by <c>true</c>) while no other member of it is
+    ///     set; every other value as a JSON object.
     /// </summary>
     internal sealed class ScenarioWireCodec
     {
@@ -123,8 +124,8 @@ namespace Vion.Dale.DevHost.Scenarios
         }
 
         // JSON value → wire struct. A single-parameter struct (e.g. DigitalInputChanged(bool)) binds a scalar to
-        // its one constructor parameter so the scenario value stays a scalar; a multi-parameter struct deserializes
-        // as a JSON object. Enums by name (JsonSerialization.DefaultOptions).
+        // its one constructor parameter so the scenario value stays a scalar; a JSON object deserializes into the
+        // struct whole. Enums by name (JsonSerialization.DefaultOptions).
         private static object Decode(Type structType, JsonElement value)
         {
             var constructor = structType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
@@ -138,14 +139,23 @@ namespace Vion.Dale.DevHost.Scenarios
             return value.Deserialize(structType, JsonSerialization.DefaultOptions)!;
         }
 
-        // Wire struct → JSON value, symmetric with Decode: a single-field struct unwraps to its scalar.
+        // Wire struct → JSON value, symmetric with Decode. A single-parameter struct unwraps to its scalar only when
+        // Decode would build the same struct from it: a member set beside the parameter is not in the scalar, so a
+        // paired peer driven with it would receive the value without that member.
         private static JsonElement Encode(object data)
         {
             var structType = data.GetType();
             var field = UnwrappedField(structType);
+            if (field is not null)
+            {
+                var scalar = field.GetValue(data);
+                if (data.Equals(WireConstructor(structType)!.Invoke(new[] { scalar })))
+                {
+                    return JsonSerializer.SerializeToElement(scalar, JsonSerialization.DefaultOptions);
+                }
+            }
 
-            return field is not null ? JsonSerializer.SerializeToElement(field.GetValue(data), JsonSerialization.DefaultOptions) :
-                       JsonSerializer.SerializeToElement(data, JsonSerialization.DefaultOptions);
+            return JsonSerializer.SerializeToElement(data, JsonSerialization.DefaultOptions);
         }
 
         // The addressable leaves of one declared wire struct, or null when that direction is undeclared. A
@@ -160,18 +170,23 @@ namespace Vion.Dale.DevHost.Scenarios
             return UnwrappedField(wireStruct) is not null ? Array.Empty<string>() : ScenarioWireFields.LeafPaths(wireStruct);
         }
 
-        // The one property a single-field wire struct unwraps to on the wire, or null when the struct
-        // serializes as a JSON object. The single owner of the unwrap rule: Encode writes through it, and
+        // The one property a single-parameter wire struct unwraps to on the wire, or null when the struct always
+        // serializes as a JSON object. The single owner of which types unwrap: Encode writes through it, and
         // OutputFieldPaths reports "no addressable field" for exactly the shapes it accepts. A struct that
         // declares no constructor at all (init-only properties) serializes as an object like any other — it must
         // not throw, because OutputFieldPaths runs over every discovered handler when the configuration is built,
         // not only when a block writes a command.
         private static PropertyInfo? UnwrappedField(Type structType)
         {
-            var constructor = structType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).FirstOrDefault();
-            var parameters = constructor?.GetParameters();
+            var parameters = WireConstructor(structType)?.GetParameters();
 
             return parameters is { Length: 1 } ? structType.GetProperty(parameters[0].Name!) : null;
+        }
+
+        // The positional constructor a wire value is built through, or null when the struct declares none.
+        private static ConstructorInfo? WireConstructor(Type structType)
+        {
+            return structType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).FirstOrDefault();
         }
     }
 }

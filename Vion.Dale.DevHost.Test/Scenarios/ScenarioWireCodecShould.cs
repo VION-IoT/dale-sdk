@@ -73,6 +73,43 @@ namespace Vion.Dale.DevHost.Test
         }
 
         [TestMethod]
+        [TestProperty("spec", "AC-SCEN-008.3")]
+        [DataRow(0.0, "0")]
+        [DataRow(4.2, "4.2")]
+        public void WriteBareScalarWhileNoOtherMemberSet(double value, string expectedJson)
+        {
+            // Arrange
+            var codec = ScenarioWireCodec.ForHandler(typeof(AnnotatedOutputHandlerStub))!;
+
+            // Act
+            var written = codec.ReadCommand(new ContractMessage<AnnotatedReading>(ContractId, new AnnotatedReading(value)));
+
+            // Assert — Scale holds its initializer's value, which is not a member the block set.
+            Assert.AreEqual(expectedJson, written.GetRawText());
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-SCEN-008.3")]
+        [DataRow(0.0, AnnotatedMark.Broken)]
+        [DataRow(4.2, AnnotatedMark.Doubtful)]
+        public void CarryMemberSetBesideSingleParameterInBothDirections(double value, AnnotatedMark mark)
+        {
+            // Arrange — what a paired endpoint does with a value: one side writes it, the other is driven with it.
+            var sender = ScenarioWireCodec.ForHandler(typeof(AnnotatedOutputHandlerStub))!;
+            var receiver = ScenarioWireCodec.ForHandler(typeof(AnnotatedInputHandlerStub))!;
+
+            // Act
+            var written = sender.ReadCommand(new ContractMessage<AnnotatedReading>(ContractId, new AnnotatedReading(value) { Mark = mark }));
+            var delivered = ((ContractMessage<AnnotatedReading>)receiver.MakeInbound(ContractId, written)).Data;
+
+            // Assert
+            Assert.AreEqual(JsonValueKind.Object, written.ValueKind);
+            Assert.AreEqual(mark.ToString(), written.GetProperty("mark").GetString());
+            Assert.AreEqual(value, delivered.Value);
+            Assert.AreEqual(mark, delivered.Mark);
+        }
+
+        [TestMethod]
         [TestProperty("spec", "AC-SCEN-008.1")]
         public void YieldNoCodecForUndeclaredHandler()
         {
@@ -164,6 +201,16 @@ namespace Vion.Dale.DevHost.Test
         {
         }
 
+        [ScenarioWire(Outbound = typeof(AnnotatedReading))]
+        private sealed class AnnotatedOutputHandlerStub
+        {
+        }
+
+        [ScenarioWire(Inbound = typeof(AnnotatedReading))]
+        private sealed class AnnotatedInputHandlerStub
+        {
+        }
+
         private sealed class UndecoratedHandlerStub
         {
         }
@@ -204,6 +251,14 @@ namespace Vion.Dale.DevHost.Test
 
         private readonly record struct SetScalar(bool Value);
 
+        // One constructor parameter and two members beside it, one of which starts at a value of its own.
+        private readonly record struct AnnotatedReading(double Value)
+        {
+            public AnnotatedMark? Mark { get; init; }
+
+            public int Scale { get; init; } = 1;
+        }
+
         private readonly record struct Limits(double ActivePowerW, double ReactivePowerVar);
 
         private readonly record struct SetNestedLimits(bool Enforced, Limits Limits, System.DateTimeOffset IssuedAt);
@@ -215,6 +270,13 @@ namespace Vion.Dale.DevHost.Test
         private readonly record struct SetInitOnly
         {
             public bool Enforced { get; init; }
+        }
+
+        public enum AnnotatedMark
+        {
+            Broken,
+
+            Doubtful,
         }
 
         private enum DemandScope
