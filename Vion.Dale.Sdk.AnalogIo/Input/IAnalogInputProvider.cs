@@ -11,7 +11,8 @@ namespace Vion.Dale.Sdk.AnalogIo.Input
     ///     Development and bench surface only. It stands in for the hardware an analog input would read, so a
     ///     configuration binding it is refused by the production runtime — bind it from simulator blocks, never
     ///     from a block meant to run on a device. Call <see cref="Drive" /> whenever the simulated signal
-    ///     changes; the direction is one-way, so there is nothing to receive back.
+    ///     changes; the direction is one-way, so there is nothing to receive back. A value is on the scale of
+    ///     <see cref="IAnalogInput" />: 0 to 1 of the signal's range.
     /// </remarks>
     [PublicApi]
     [ServiceProviderContractType("AnalogInputProvider", Consumers = LinkMultiplicity.ZeroOrOne, DevelopmentOnly = true)]

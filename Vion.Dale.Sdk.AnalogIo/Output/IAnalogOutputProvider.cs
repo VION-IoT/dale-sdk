@@ -13,7 +13,8 @@ namespace Vion.Dale.Sdk.AnalogIo.Output
     ///     configuration binding it is refused by the production runtime — bind it from simulator blocks, never
     ///     from a block meant to run on a device. Handle <see cref="SetReceived" /> to model the equipment's
     ///     reaction, then call <see cref="Confirm" /> with the value it actually took; ignoring a command is a
-    ///     legitimate model of hardware that did not take it up.
+    ///     legitimate model of hardware that did not take it up. A value is on the scale of
+    ///     <see cref="IAnalogOutput" />: 0 to 1 of the signal's range.
     /// </remarks>
     [PublicApi]
     [ServiceProviderContractType("AnalogOutputProvider", Consumers = LinkMultiplicity.ZeroOrOne, DevelopmentOnly = true)]

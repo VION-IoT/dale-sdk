@@ -7,6 +7,12 @@ namespace Vion.Dale.Sdk.AnalogIo.Input
     /// <summary>
     ///     Represents an analog input that can be used to communicate with hardware.
     /// </summary>
+    /// <remarks>
+    ///     A value is a share of the signal's nominal range: 0 is its lower end and 1 its upper end, so on a 4 to 20 mA
+    ///     input 0 is 4 mA and 1 is 20 mA. On a range through zero, such as -10 to 10 V, 0 is 0 V and the value runs
+    ///     from -1 to 1. A reading past the range arrives as measured, such as 1.02. What 0 and 1 stand for, such as
+    ///     0 to 10 bar, is the block's to know, and so is a sensor whose span is not the terminal's.
+    /// </remarks>
     [PublicApi]
     [ServiceProviderContractType("AnalogInput")]
     public interface IAnalogInput
