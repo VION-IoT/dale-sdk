@@ -1,0 +1,1 @@
+2026-12-14 · gate · generate-api-reference · The API reference generator turns a cref to a type, field or property into its name and drops one to an event (scripts/generate-api-reference.cjs, cleanXmlText matches only T, P and F), so a remark naming InputChanged lost its subject and no gate said so. The remark now names the event in words; the generator is unchanged. (self)
