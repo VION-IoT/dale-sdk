@@ -1,5 +1,6 @@
 using System;
 using Moq;
+using Vion.Contracts.Hw;
 using Vion.Dale.Sdk.AnalogIo.Input;
 using Vion.Dale.Sdk.AnalogIo.Output;
 using Vion.Dale.Sdk.TestKit;
@@ -44,6 +45,24 @@ namespace Vion.Dale.Sdk.AnalogIo.TestKit.Test
 
             // Assert — the block doubles its input onto its output, so the output carries twice what was raised
             context.VerifyAnalogOutputSet(_sut.AnalogOutput, value * 2);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-TKIT-006.1")]
+        [DataRow(0.0, InputFault.Error)]
+        [DataRow(1.02, InputFault.OutOfRange)]
+        public void RaiseInputChangedWithFaultBesideValue(double value, InputFault fault)
+        {
+            // Arrange
+            _sut.InitializeForTest();
+            (double Value, InputFault? Fault)? observed = null;
+            _sut.AnalogInput.InputChanged += (_, raised) => observed = (raised, _sut.AnalogInput.Fault);
+
+            // Act
+            _sut.AnalogInput.RaiseInputChanged(value, fault);
+
+            // Assert
+            Assert.AreEqual((value, fault), observed);
         }
 
         [TestMethod]
@@ -103,6 +122,7 @@ namespace Vion.Dale.Sdk.AnalogIo.TestKit.Test
         {
             // Act / Assert
             Assert.ThrowsExactly<ArgumentNullException>(() => ((IAnalogInput)null!).RaiseInputChanged(1.0));
+            Assert.ThrowsExactly<ArgumentNullException>(() => ((IAnalogInput)null!).RaiseInputChanged(0, InputFault.Error));
         }
 
         [TestMethod]

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using Vion.Contracts.Hw;
 using Vion.Dale.Sdk.Abstractions;
 using Vion.Dale.Sdk.Configuration.Contract;
 using Vion.Dale.Sdk.Core;
@@ -22,13 +23,15 @@ namespace Vion.Dale.Sdk.AnalogIo.Test
 
         [TestMethod]
         [TestProperty("spec", "AC-IO-001.1")]
-        public void GiveInputFaceOneChangeEventAndNoOperation()
+        public void GiveInputFaceOneChangeEventAndFaultAndNoOperation()
         {
             // Arrange / Act
             var face = typeof(IAnalogInput);
 
             // Assert
             CollectionAssert.AreEqual(new[] { nameof(IAnalogInput.InputChanged) }, face.GetEvents().Select(declared => declared.Name).ToList());
+            CollectionAssert.AreEqual(new[] { (nameof(IAnalogInput.Fault), typeof(InputFault?)) },
+                                      face.GetProperties().Select(declared => (declared.Name, declared.PropertyType)).ToList());
             Assert.IsEmpty(face.GetMethods().Where(declared => !declared.IsSpecialName));
         }
 
@@ -51,9 +54,9 @@ namespace Vion.Dale.Sdk.AnalogIo.Test
             // Arrange / Act
             var face = typeof(IAnalogInputProvider);
 
-            // Assert — write-only: a simulator drives the signal and hears nothing back.
+            // Assert — write-only: a simulator drives the signal, with a fault or without, and hears nothing back.
             Assert.IsEmpty(face.GetEvents());
-            CollectionAssert.AreEqual(new[] { nameof(IAnalogInputProvider.Drive) },
+            CollectionAssert.AreEqual(new[] { nameof(IAnalogInputProvider.Drive), nameof(IAnalogInputProvider.Drive) },
                                       face.GetMethods().Where(declared => !declared.IsSpecialName).Select(declared => declared.Name).ToList());
         }
 
@@ -135,7 +138,6 @@ namespace Vion.Dale.Sdk.AnalogIo.Test
 
         [TestMethod]
         [TestProperty("spec", "AC-IO-007.1")]
-        [DataRow(typeof(AnalogInputChanged))]
         [DataRow(typeof(AnalogOutputChanged))]
         [DataRow(typeof(SetAnalogOutput))]
         public void CarryBareValueOnEachMessage(Type message)
@@ -147,6 +149,18 @@ namespace Vion.Dale.Sdk.AnalogIo.Test
             var carried = properties.Single();
             Assert.AreEqual("Value", carried.Name);
             Assert.AreEqual(typeof(double), carried.PropertyType);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-IO-007.1")]
+        public void CarryFaultBesideValueOnInputMessageAlone()
+        {
+            // Arrange / Act
+            var properties = typeof(AnalogInputChanged).GetProperties();
+
+            // Assert — the input's is the one message that says anything beside its value.
+            CollectionAssert.AreEquivalent(new[] { (nameof(AnalogInputChanged.Value), typeof(double)), (nameof(AnalogInputChanged.Fault), typeof(InputFault?)) },
+                                           properties.Select(declared => (declared.Name, declared.PropertyType)).ToList());
         }
 
         [TestMethod]

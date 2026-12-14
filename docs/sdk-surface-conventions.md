@@ -161,9 +161,9 @@ An analyzer that keys off contract interfaces must resolve them **both ways**:
   `BetweenInterface` / `AndInterface` strings.
 
 **Whether an analyzer runs over a given project at all is a second, separate question**, and its
-answer is one line of MSBuild. One committed probe — an invalid `[ScenarioWire]`
-declaration in `Vion.Dale.Sdk.Generators.Test/AnalyzerWiring/`, which is nobody's source file by
-default — is linked into `Vion.Dale.Sdk.DigitalIo` and `.AnalogIo` only under
+answer is one line of MSBuild. One committed probe — an invalid `[ScenarioWire]` declaration in
+`Vion.Dale.Sdk.Generators.Test/AnalyzerWiring/`, which is nobody's source file by default — is
+linked into `Vion.Dale.Sdk.DigitalIo`, `.AnalogIo` and `.TemperatureIo` only under
 `-p:DaleAnalyzerWiringProbe=true`, and
 [`AnalyzerWiringShould`](../Vion.Dale.Sdk.Generators.Test/AnalyzerWiringShould.cs) requires DALE046
 to fail that build. Delete the analyzer `ProjectReference` and the test goes red. To hold another
@@ -271,7 +271,7 @@ decision and the catch logs a warning.
   (`IDevHostControl` has been described in briefs as `[PublicApi]`; it carries no such attribute, which
   is the only reason DevHost changes have not moved the snapshot.)
 - **Where a package's public types split into surface and plumbing, the wire structs are the surface.**
-  `Vion.Dale.Sdk.DigitalIo` / `.AnalogIo` mark their `[ScenarioWire]` structs `[PublicApi]` — an author
+  `Vion.Dale.Sdk.DigitalIo` / `.AnalogIo` / `.TemperatureIo` mark their `[ScenarioWire]` structs `[PublicApi]` — an author
   names them in a `[ScenarioWire]` declaration of their own ([`simulator-authoring.md`](simulator-authoring.md)
   § 2, *"reuse the wire structs, do not copy them"*) and their fields are the scenario JSON's fields. The
   contract classes and handlers beside them are `[InternalApi]`: they are public only because the TestKits

@@ -8,7 +8,8 @@ namespace Vion.Dale.Sdk.AnalyzerWiring
     ///     <para>
     ///         Nothing compiles this file by default — not this project, which has no reference to the SDK it
     ///         names, and not the projects it is compiled into. <see cref="AnalyzerWiringShould" /> builds
-    ///         <c>Vion.Dale.Sdk.DigitalIo</c> and <c>.AnalogIo</c> with <c>-p:DaleAnalyzerWiringProbe=true</c>,
+    ///         <c>Vion.Dale.Sdk.DigitalIo</c>, <c>.AnalogIo</c> and <c>.TemperatureIo</c> with
+    ///         <c>-p:DaleAnalyzerWiringProbe=true</c>,
     ///         which links this one file into those compilations and <b>expects the build to fail</b>. That
     ///         failure is the proof the Dale analyzers actually run over those projects rather than being
     ///         referenced and silently inert.

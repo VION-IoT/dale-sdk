@@ -286,6 +286,8 @@ function Clear-NuGetPackageCache
         "Vion.Dale.Sdk.DigitalIo.TestKit",
         "Vion.Dale.Sdk.AnalogIo",
         "Vion.Dale.Sdk.AnalogIo.TestKit",
+        "Vion.Dale.Sdk.TemperatureIo",
+        "Vion.Dale.Sdk.TemperatureIo.TestKit",
         "Vion.Dale.Sdk.Modbus.Core",
         "Vion.Dale.Sdk.Modbus.Tcp",
         "Vion.Dale.Sdk.Modbus.Rtu",

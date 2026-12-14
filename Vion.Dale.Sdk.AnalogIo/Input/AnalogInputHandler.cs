@@ -70,13 +70,14 @@ namespace Vion.Dale.Sdk.AnalogIo.Input
                 return;
             }
 
-            LogReceivedStateChange(message.ContractId, payload.Value, message.CorrelationId, message.Topic);
-            ForwardToLogicBlocks(message.ContractId, new AnalogInputChanged(payload.Value));
+            LogReceivedStateChange(message.ContractId, payload.Value, payload.Fault, message.CorrelationId, message.Topic);
+            ForwardToLogicBlocks(message.ContractId, new AnalogInputChanged(payload.Value) { Fault = payload.Fault });
         }
 
         [LoggerMessage(Level = LogLevel.Debug,
-                       Message = "Received AI state change (ServiceProviderContractId={ServiceProviderContractId}, Value={Value}, CorrelationId={CorrelationId}, Topic={Topic})")]
-        private partial void LogReceivedStateChange(ServiceProviderContractId serviceProviderContractId, double value, Guid correlationId, string topic);
+                       Message =
+                           "Received AI state change (ServiceProviderContractId={ServiceProviderContractId}, Value={Value}, Fault={Fault}, CorrelationId={CorrelationId}, Topic={Topic})")]
+        private partial void LogReceivedStateChange(ServiceProviderContractId serviceProviderContractId, double value, InputFault? fault, Guid correlationId, string topic);
 
         [LoggerMessage(Level = LogLevel.Debug, Message = "Rejected undecodable AI payload (ServiceProviderContractId={ServiceProviderContractId}, Topic={Topic})")]
         private partial void LogRejectedUndecodablePayload(ServiceProviderContractId serviceProviderContractId, string topic);

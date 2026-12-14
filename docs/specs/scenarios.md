@@ -232,8 +232,9 @@ scenario's JSON instead of a hardware frame.
   direction THE SYSTEM SHALL expose no scenario codec for it.
 - `AC-SCEN-008.2` (Ubiquitous): THE SYSTEM SHALL build the exact closed contract message type the
   consuming block's handler matches.
-- `AC-SCEN-008.3` (Ubiquitous): THE SYSTEM SHALL round-trip a single-parameter wire struct as its bare
-  scalar in both directions, and SHALL report it as having no addressable field leaf.
+- `AC-SCEN-008.3` (Ubiquitous): THE SYSTEM SHALL round-trip a single-parameter wire struct as its
+  bare scalar in both directions while no other member of it is set, and as a JSON object carrying
+  the members that are set otherwise, and SHALL report it as having no addressable field leaf.
 - `AC-SCEN-008.4` (Ubiquitous): THE SYSTEM SHALL read a multi-parameter wire struct from a JSON object
   and its enum members by name.
 - `AC-SCEN-008.5` (Ubiquitous): THE SYSTEM SHALL report a wire struct's addressable leaves in
@@ -245,6 +246,10 @@ scenario's JSON instead of a hardware frame.
 - `AC-SCEN-008.7` (Ubiquitous): THE SYSTEM SHALL publish a contract's addressable outbound and inbound
   leaves on the exported configuration, in wire keys, as an empty list when the direction carries no
   addressable leaf and as no list at all when the contract declares that direction nowhere.
+
+`AC-SCEN-008.3` is what carries a fault across a pair: the host hands one side's captured value to the
+other as JSON, so a member the codec left out would be gone before the peer saw it. "Set" is judged
+against the struct its own constructor builds from the scalar alone.
 
 A `[ScenarioWire]` type that cannot be represented this way is a compile-time error — `DALE046`, the
 analyzer registry's — so a consumer learns it from their own build rather than from a scenario run.

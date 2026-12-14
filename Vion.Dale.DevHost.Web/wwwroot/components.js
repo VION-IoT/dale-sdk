@@ -6,7 +6,7 @@
 
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from './vue.esm-browser.prod.js';
 import {
-    buildVerificationReport, contractTypeShort, cssGroupKey, defaultOpen, describeExpect, describeOutputAssert, describeType, describeWaitUntil,
+    buildVerificationReport, contractNumber, contractTypeShort, cssGroupKey, defaultOpen, describeExpect, describeOutputAssert, describeType, describeWaitUntil,
     effectiveType, enumDisplay, enumMembers, formatFieldValue, formatTemporal, formatValue, gallerySamples,
     GROUP_LABELS, groupItems, isNullable, isWritable, matchesFilter, orderedGroupKeys, parseFilter,
     fieldPresentation, parseDurationInput, parseNamePath, presentationFacts, resolveAuthoredTitle, resolveDisplayName, resolveFieldLabel, resolveUnit, sampleJson, serviceMembers, severityFor,
@@ -898,9 +898,10 @@ export const WiringSection = {
             const endpointKey = `${spId}/${svcId}/${cId}`;
             const sharedWith = (props.sharedLookup[endpointKey] || []).filter(x => x.lbId !== props.lb.id).map(x => x.lbName);
             const type = info.matchingContractType;
+            const short = contractTypeShort(type);
             return {
                 id: cm.contractIdentifier, type,
-                short: contractTypeShort(type),
+                short, numberInput: short === 'AI' || short === 'TI',
                 handler: info.annotations && info.annotations.contractHandlerActorName,
                 spId, svcId, cId, sharedWith,
             };
@@ -911,7 +912,7 @@ export const WiringSection = {
         const halValue = (c) => store.hal[halKey(c.spId, c.svcId, c.cId)];
         const onDi = (c, e) => driveContract(c.handler, c.spId, c.svcId, c.cId, e.target.checked);
         const onAi = (c, e) => driveContract(c.handler, c.spId, c.svcId, c.cId, parseFloat(e.target.value) || 0);
-        return { connections, contracts, pairings, pairedFor, halValue, onDi, onAi, fmt: formatValue };
+        return { connections, contracts, pairings, pairedFor, halValue, contractNumber, onDi, onAi, fmt: formatValue };
     },
     template: `
         <details v-if="connections.length || contracts.length" class="wiring">
@@ -933,8 +934,8 @@ export const WiringSection = {
                 <span v-if="c.sharedWith.length" class="shared-badge">shared with {{ c.sharedWith.join(', ') }}</span>
                 <span class="item-spacer"></span>
                 <input v-if="c.short === 'DI'" class="toggle" type="checkbox" :checked="!!halValue(c)" @change="onDi(c, $event)">
-                <input v-else-if="c.short === 'AI'" type="number" step="0.1" :value="halValue(c) ?? 0"
-                       @keydown.enter="onAi(c, $event); $event.target.blur()" @blur="onAi(c, $event)">
+                <input v-else-if="c.numberInput" type="number" step="0.1" :value="contractNumber(halValue(c))"
+                       @keydown.enter="onAi(c, $event); $event.target.blur()" @change="onAi(c, $event)">
                 <span v-else-if="c.short === 'DO' || c.short === 'AO'" class="value-chip">{{ fmt(halValue(c) ?? (c.short === 'DO' ? false : 0)) }}</span>
                 <span v-else class="scenario-only" :title="c.type + ' — drive/assert from a scenario (serviceProviderSet / serviceProviderExpect)'">scenario-driven</span>
             </div>
@@ -2572,7 +2573,7 @@ const StepRow = {
         const spSetSchema = computed(() => {
             // contractValueEditor returns {control}; ValueEditor consumes a schema, so synthesize a minimal
             // schema for the scalar families and let null (raw-JSON) fall through for the rest.
-            const editor = contractValueEditor(contractTypeFor(props.row.serviceProviderSet));
+            const editor = contractValueEditor(contractTypeFor(props.row.serviceProviderSet), null, props.row.value);
             if (editor.control === 'bool') return { type: 'boolean' };
             if (editor.control === 'number') return { type: 'number' };
             return null; // rawJson

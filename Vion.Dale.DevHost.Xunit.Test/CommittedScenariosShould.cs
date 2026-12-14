@@ -42,7 +42,7 @@ namespace Vion.Dale.DevHost.Xunit.Test
             }
 
             // Assert
-            Assert.AreEqual(8, ran);
+            Assert.AreEqual(9, ran);
         }
     }
 }

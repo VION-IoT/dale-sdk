@@ -67,6 +67,10 @@ assert.equal(valueEditorFor({ type: ['number', 'null'] }).control, 'number');
 // contract values: scalar families form-drive by convention; non-scalar -> raw JSON (Q1 UI-only stopgap)
 assert.equal(contractValueEditor('DigitalInput').control, 'bool');
 assert.equal(contractValueEditor('AnalogInput').control, 'number');
+assert.equal(contractValueEditor('TemperatureInput').control, 'number');
+assert.equal(contractValueEditor('AnalogInput', null, 0.5).control, 'number');
+assert.equal(contractValueEditor('AnalogInput', null, null).control, 'number');
+assert.equal(contractValueEditor('AnalogInput', null, { value: 0, fault: 'Error' }).control, 'rawJson'); // value with its fault
 assert.equal(contractValueEditor('GridDemand').control, 'rawJson'); // no value schema → fallback
 console.log('task4 ok');
 

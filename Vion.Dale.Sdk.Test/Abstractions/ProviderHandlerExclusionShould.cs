@@ -12,6 +12,7 @@ using Vion.Dale.Sdk.DigitalIo.Output;
 using Vion.Dale.Sdk.Introspection;
 using Vion.Dale.Sdk.Mqtt;
 using Vion.Dale.Sdk.Reflection;
+using Vion.Dale.Sdk.TemperatureIo.Input;
 using Vion.Dale.Sdk.Test.Introspection;
 using Vion.Dale.Sdk.Test.TestHelpers;
 
@@ -32,6 +33,7 @@ namespace Vion.Dale.Sdk.Test.Abstractions
         [
             typeof(DigitalOutputHandler).Assembly,
             typeof(AnalogOutputHandler).Assembly,
+            typeof(TemperatureInputHandler).Assembly,
         ];
 
         private readonly IServiceProvider _serviceProvider = new ServiceCollection().AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
@@ -50,8 +52,13 @@ namespace Vion.Dale.Sdk.Test.Abstractions
             var skipped = handlers.Where(handler => handler.GetCustomAttribute<DevelopmentOnlyHandlerAttribute>() is not null).Select(handler => handler.Name);
 
             // Assert
-            CollectionAssert.AreEquivalent(new[] { "DigitalInputHandler", "DigitalOutputHandler", "AnalogInputHandler", "AnalogOutputHandler" }, registered.ToList());
-            CollectionAssert.AreEquivalent(new[] { "DigitalInputProviderHandler", "DigitalOutputProviderHandler", "AnalogInputProviderHandler", "AnalogOutputProviderHandler" },
+            CollectionAssert.AreEquivalent(new[] { "DigitalInputHandler", "DigitalOutputHandler", "AnalogInputHandler", "AnalogOutputHandler", "TemperatureInputHandler" },
+                                           registered.ToList());
+            CollectionAssert.AreEquivalent(new[]
+                                           {
+                                               "DigitalInputProviderHandler", "DigitalOutputProviderHandler", "AnalogInputProviderHandler", "AnalogOutputProviderHandler",
+                                               "TemperatureInputProviderHandler",
+                                           },
                                            skipped.ToList());
         }
 

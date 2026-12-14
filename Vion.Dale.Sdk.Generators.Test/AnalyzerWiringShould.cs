@@ -88,7 +88,7 @@ namespace Vion.Dale.Sdk.Generators.Test
 
         /// <summary>
         ///     Every project <see cref="LeaveBuildOutputsOfDependencyGraphUntouched" />'s own builds reach:
-        ///     the two I/O projects it probes, plus what they pull in by <c>ProjectReference</c>. That set is
+        ///     the three I/O projects it probes, plus what they pull in by <c>ProjectReference</c>. That set is
         ///     exactly the blast radius of the 0.11.1 clobber. The other probed packages are not in it — they
         ///     run through the same <see cref="Build" /> helper and its scratch redirect, which is what the
         ///     guard proves; nothing here scans their outputs.
@@ -99,9 +99,10 @@ namespace Vion.Dale.Sdk.Generators.Test
             "Vion.Dale.Sdk.Generators",
             "Vion.Dale.Sdk.DigitalIo",
             "Vion.Dale.Sdk.AnalogIo",
+            "Vion.Dale.Sdk.TemperatureIo",
         ];
 
-        private static readonly string[] ProbedProjects = ["Vion.Dale.Sdk.DigitalIo", "Vion.Dale.Sdk.AnalogIo"];
+        private static readonly string[] ProbedProjects = ["Vion.Dale.Sdk.DigitalIo", "Vion.Dale.Sdk.AnalogIo", "Vion.Dale.Sdk.TemperatureIo"];
 
         /// <summary>
         ///     The test kits and the published namespace each declares. Every one of them declares
@@ -113,6 +114,7 @@ namespace Vion.Dale.Sdk.Generators.Test
             ("Vion.Dale.Sdk.TestKit", "Vion.Dale.Sdk.TestKit"),
             ("Vion.Dale.Sdk.DigitalIo.TestKit", "Vion.Dale.Sdk.DigitalIo.TestKit"),
             ("Vion.Dale.Sdk.AnalogIo.TestKit", "Vion.Dale.Sdk.AnalogIo.TestKit"),
+            ("Vion.Dale.Sdk.TemperatureIo.TestKit", "Vion.Dale.Sdk.TemperatureIo.TestKit"),
             ("Vion.Dale.Sdk.Modbus.Rtu.TestKit", "Vion.Dale.Sdk.Modbus.Rtu.TestKit"),
             ("Vion.Dale.Sdk.Modbus.Tcp.TestKit", "Vion.Dale.Sdk.Modbus.Tcp.TestKit"),
             ("Vion.Dale.Sdk.Http.TestKit", "Vion.Dale.Sdk.Http.TestKit"),
@@ -193,14 +195,15 @@ namespace Vion.Dale.Sdk.Generators.Test
         [TestProperty("spec", "AC-INTRO-017.4")]
         [DataRow("Vion.Dale.Sdk.DigitalIo")]
         [DataRow("Vion.Dale.Sdk.AnalogIo")]
+        [DataRow("Vion.Dale.Sdk.TemperatureIo")]
         public void RunDaleAnalyzersOverIoProjects(string projectName)
         {
             // Arrange / Act
             var build = Results[IoProbe.Name];
 
             // Assert
-            // The set's exit code is not asserted: both projects share it, so one project's DALE046 would pass the
-            // other project's row.
+            // The set's exit code is not asserted: the projects share it, so one project's DALE046 would pass
+            // another project's row.
             Assert.IsTrue(build.LinesOf(projectName).Any(line => line.Contains("error DALE046")),
                           $"The probe build of {projectName} reported no DALE046, so the Dale analyzers did not fail it.\n{build.Output}");
         }
@@ -209,6 +212,7 @@ namespace Vion.Dale.Sdk.Generators.Test
         [TestProperty("spec", "AC-ANLZ-018.4")]
         [DataRow("Vion.Dale.Sdk.DigitalIo")]
         [DataRow("Vion.Dale.Sdk.AnalogIo")]
+        [DataRow("Vion.Dale.Sdk.TemperatureIo")]
         public void KeepProbeOutOfOrdinaryBuild(string projectName)
         {
             // Arrange / Act / Assert
@@ -222,6 +226,7 @@ namespace Vion.Dale.Sdk.Generators.Test
         [DataRow("Vion.Dale.Sdk.TestKit")]
         [DataRow("Vion.Dale.Sdk.DigitalIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.AnalogIo.TestKit")]
+        [DataRow("Vion.Dale.Sdk.TemperatureIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Rtu.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Tcp.TestKit")]
         [DataRow("Vion.Dale.Sdk.Http.TestKit")]
@@ -327,6 +332,7 @@ namespace Vion.Dale.Sdk.Generators.Test
         [DataRow("Vion.Dale.Sdk.TestKit")]
         [DataRow("Vion.Dale.Sdk.DigitalIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.AnalogIo.TestKit")]
+        [DataRow("Vion.Dale.Sdk.TemperatureIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Rtu.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Tcp.TestKit")]
         [DataRow("Vion.Dale.Sdk.Http.TestKit")]

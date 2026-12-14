@@ -567,13 +567,19 @@ export function describeOutputAssert(output) {
     return describeComparator(output);
 }
 
-// The short badge for a wired service-provider contract in the wiring panel. The four built-in HAL
-// families map to their familiar DI/DO/AI/AO; every other [ServiceProviderContractType] value contract
+// The short badge for a wired service-provider contract in the wiring panel. The built-in HAL
+// families map to their familiar DI/DO/AI/AO and TI; every other [ServiceProviderContractType] value contract
 // (PPC and the like) is a generic 'SP' — NOT silently bucketed into 'AO' (the old bug that mislabeled
 // custom contracts and faked a 0 read-out). SP contracts are scenario-driven; the panel shows that
 // honestly rather than offering a control that cannot drive their (possibly struct) payload.
 export function contractTypeShort(type) {
-    return { DigitalInput: 'DI', DigitalOutput: 'DO', AnalogInput: 'AI', AnalogOutput: 'AO' }[type] || 'SP';
+    return { DigitalInput: 'DI', DigitalOutput: 'DO', AnalogInput: 'AI', AnalogOutput: 'AO', TemperatureInput: 'TI' }[type] || 'SP';
+}
+
+// The number a live value of a numeric contract shows. The host sends it bare, and as an object while the
+// value carries a fault ({ value, fault }); before the first value there is none, which reads as 0.
+export function contractNumber(live) {
+    return (live !== null && typeof live === 'object' ? live.value : live) ?? 0;
 }
 
 // Readable short name for a fully-qualified type: the last dotted segment (Namespace.Foo -> Foo). Used by
