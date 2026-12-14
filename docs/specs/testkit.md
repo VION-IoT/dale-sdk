@@ -248,12 +248,13 @@ criterion's own marker says.
 - `AC-TKIT-007.3` (Event-driven): WHEN an analog or a temperature verification is given a tolerance
   that is not a finite number of at least zero THE SYSTEM SHALL refuse it, naming the tolerance.
 
-`AC-TKIT-007.2` states one rule over two value types, and the real-number half carries the whole of
-the difference. A truth value has no near miss, so the digital comparison is equality and takes no
-tolerance. A real number has near misses, so the analog and the temperature comparison take an
-inclusive tolerance defaulting to zero — and compare **bit equality first**, because a block can set
-a non-number or either infinity, and the difference comparison is false for every one of them
-against itself at every tolerance. A signed zero matches an unsigned one either way.
+`AC-TKIT-007.2` states one rule over a truth value and a real number, and the real-number half
+carries the whole of the difference. A truth value has no near miss, so the digital comparison is
+equality and takes no tolerance. A real number has near misses, so the analog and the temperature
+comparison take an inclusive tolerance defaulting to zero — and compare **bit equality first**,
+because a block can set a non-number or either infinity, and the difference comparison is false for
+every one of them against itself at every tolerance. A signed zero matches an unsigned one either
+way.
 
 No verification looks at the fault a simulator drove beside a value: a test that cares matches the
 message itself through the core kit's contract verification (`AC-TKIT-005.*`).

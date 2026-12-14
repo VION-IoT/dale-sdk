@@ -4,23 +4,23 @@ trace: enforced
 
 # I/O: the faces a block binds, the ones a simulator binds, and what carries them
 
-What the SDK guarantees a logic-block author who reads an input or drives an output. Three packages —
-`Vion.Dale.Sdk.DigitalIo`, `Vion.Dale.Sdk.AnalogIo` and `Vion.Dale.Sdk.TemperatureIo` — ship one
+What the SDK guarantees a logic-block author who reads an input or drives an output.
+`Vion.Dale.Sdk.DigitalIo`, `Vion.Dale.Sdk.AnalogIo` and `Vion.Dale.Sdk.TemperatureIo` ship one
 design, differing in the value each carries: a truth value on a digital face, a real number on an
-analog one, degrees Celsius on a temperature one. The digital and the analog package each hold four
-contract faces (the two a block binds and the two a simulator binds on the far side), four handlers
-that carry them, and a registration class. The temperature package holds the input half of that and
-no output. Area code `IO`. Process: [`../spec-process.md`](../spec-process.md).
+analog one, degrees Celsius on a temperature one. The digital and the analog package each hold an
+input and an output face for a block to bind, the provider face of each for a simulator to bind on
+the far side, a handler per face, and a registration class. The temperature package holds the input
+half of that and no output. Area code `IO`. Process: [`../spec-process.md`](../spec-process.md).
 
-The spine is the order an author meets the machinery: the faces and what each carries, the four
+The spine is the order an author meets the machinery: the faces and what each carries, the
 round-trips between them, what a face does with a message it sends and with one it does not carry,
 the handler on the wire (registration, decode, publish), the value contract, the fault beside an
 input's value, the multiplicity and development-only declarations, dependency injection and the
 published surface, the mirror, and the test discipline.
 
 Cited rather than restated: [`contracts.md`](contracts.md) for the binding attributes, for what
-`LogicBlockContractBase` does with a write on an unmapped or unlinked contract, and for the five
-arms of `ServiceProviderHandlerBase` (`AC-BIND-009.*`, `014.*`, `015.*`, `016.*`);
+`LogicBlockContractBase` does with a write on an unmapped or unlinked contract, and for the arms of
+`ServiceProviderHandlerBase` (`AC-BIND-009.*`, `014.*`, `015.*`, `016.*`);
 [`plugin-loading.md`](plugin-loading.md) for what `[assembly: DaleSharedAssembly]` does to a type's
 identity (`AC-PLUG-005.*`); [`introspection.md`](introspection.md) for the development-only
 exclusion (`AC-INTRO-002.6`) and for what a binding's multiplicity, consumer limit and handler-actor
@@ -76,17 +76,17 @@ captured outbound as the other side's declared inbound and transforms nothing, s
 type on either side would leave the two sides unpairable
 ([`scenarios.md`](scenarios.md), `AC-SCEN-014.5`).
 
-`AC-IO-001.3`'s ten names — `DigitalInput`, `DigitalOutput`, `DigitalInputProvider`,
-`DigitalOutputProvider`, the analog four, `TemperatureInput` and `TemperatureInputProvider` — are
-stable identifiers, not labels. [`../identifier-stability.md`](../identifier-stability.md) is the
-practical companion; renaming one is a platform-visible break in the same class as renaming a
-service member.
+`AC-IO-001.3`'s names — `DigitalInput`, `DigitalOutput`, `DigitalInputProvider`,
+`DigitalOutputProvider`, their analog counterparts, `TemperatureInput` and
+`TemperatureInputProvider` — are stable identifiers, not labels.
+[`../identifier-stability.md`](../identifier-stability.md) is the practical companion; renaming one
+is a platform-visible break in the same class as renaming a service member.
 
-## The four round-trips
+## The round-trips
 
-Everything a block or a simulator observes on a face arrives as a message its handler declares. There
-are four such trips, and they are the whole of a family's behaviour. The temperature family has the
-two that end at an input.
+Everything a block or a simulator observes on a face arrives as a message its handler declares.
+These trips are the whole of a family's behaviour. The temperature family has the ones that end at
+an input.
 
 - `AC-IO-002.1` (Event-driven): WHEN a block sets an output THE SYSTEM SHALL raise the paired output
   provider's command event carrying that value.
@@ -324,8 +324,9 @@ value of a type the member does not hold, which `AC-IO-005.2` refuses.
 
 ## The fault
 
-An analog and a temperature input say when their value is not good. The fault stands beside the value
-and is absent while the value is good; it is `Vion.Contracts`' `InputFault`, one of two reasons.
+An analog and a temperature input say when their value is not good. The fault stands beside the
+value and is absent while the value is good; it is `Vion.Contracts`' `InputFault`, one of the
+reasons below.
 
 | `Fault` | Means | The value beside it |
 |---|---|---|
@@ -378,14 +379,14 @@ The SDK declares and never enforces it; enforcement is the cloud's at activation
 absence of a consumer limit is the declaration.
 
 `AC-IO-008.2` is two declarations with no compiler-enforced link between them (`AC-BIND-015.1`), so
-this area's suites are what hold the ten in step. Each does different work: the contract type's
-keeps a block that binds one out of the packed document (`AC-INTRO-002.6`) and is what the production
-runtime refuses a configuration on; the handler's is what a production host's type scan filters on
-(`AC-BIND-015.3`).
+this area's suites are what hold the contract types in step. Each does different work: the contract
+type's keeps a block that binds one out of the packed document (`AC-INTRO-002.6`) and is what the
+production runtime refuses a configuration on; the handler's is what a production host's type scan
+filters on (`AC-BIND-015.3`).
 
 `AC-IO-008.3`'s declarations are read by the development host alone (`AC-SCEN-014.*`). This page
-states that all ten are present and that the provider five mirror the consumer five; what the host
-does with them is `scenarios.md`'s.
+states that every contract type has them and that the provider ones mirror the consumer ones; what
+the host does with them is `scenarios.md`'s.
 
 ## Registration and the published surface
 
@@ -396,16 +397,16 @@ does with them is `scenarios.md`'s.
 
 `AC-IO-009.1`'s omission is the point: a provider face's handler is registered by nothing and
 constructed by nobody. A production host's scan drops it before it would resolve one
-(`AC-BIND-015.3`), and the development host discovers it by its wire declaration and stands a generic
-handler up under its class name instead (`AC-SCEN-014.*`). The three method bodies of each provider
-handler therefore never run on any host — they exist so that the type carries its declarations and its
-name. The per-actor lifetime is what `AC-IO-006.5`'s bound rests on.
+(`AC-BIND-015.3`), and the development host discovers it by its wire declaration and stands a
+generic handler up under its class name instead (`AC-SCEN-014.*`). The method bodies of each
+provider handler therefore never run on any host — they exist so that the type carries its
+declarations and its name. The per-actor lifetime is what `AC-IO-006.5`'s bound rests on.
 
-All three packages carry `[assembly: DaleSharedAssembly]`, so every plugin binding them shares one
+Every I/O package carries `[assembly: DaleSharedAssembly]`, so every plugin binding them shares one
 instance and one type identity (`plugin-loading.md`, `AC-PLUG-005.*`). That is not optional here:
 the message types of `AC-IO-001.2` cross the plugin boundary on every round-trip.
 
-`AC-IO-009.2` is author discipline with a partial gate behind it. All three packages carry the
+`AC-IO-009.2` is author discipline with a partial gate behind it. Every I/O package carries the
 analyzer reference, so `DALE014` judges a public type that carries neither mark — but only inside a
 namespace the package declares as published surface, and each package declares its face namespaces
 and not its root. A public type in the root escapes the diagnostic, which is how the registration
@@ -416,13 +417,11 @@ close, which arms a declaration rather than marking one type.
 The classification is also what the API manifest is drawn from: a `[PublicApi]` type takes a row in
 `docs/snapshots/publicapi-manifest.json` and an `[InternalApi]` one is deliberately kept off it,
 which is why marking the registration class internal changed no row. The rows this area holds are
-seven each for the digital and the analog package — the four faces and the three message types — and
-four for each of their TestKits; the temperature package has three, its two faces and its message
-type, and its TestKit two. The manifest is regenerated and diffed by `.github/workflows/publish.yml`
-(the `drift-and-docs` job's "Generate API reference and manifest" step generates it; its "Regenerate
-snapshots" step regenerates it, and the steps after it commit a drift onto the pull request head or
-warn on `main`). The manifest rule itself is `SYS-API-*` in [`_invariants.md`](_invariants.md),
-which this page cites rather than restating.
+each package's faces and message types, and its TestKit's helpers. The manifest is regenerated and
+diffed by `.github/workflows/publish.yml` (the `drift-and-docs` job's "Generate API reference and
+manifest" step generates it; its "Regenerate snapshots" step regenerates it, and the steps after it
+commit a drift onto the pull request head or warn on `main`). The manifest rule itself is
+`SYS-API-*` in [`_invariants.md`](_invariants.md), which this page cites rather than restating.
 
 ## The mirror
 
@@ -436,17 +435,19 @@ commit, or the change doc says why not.
 **Digital against analog.** What the diff legitimately still shows, after normalising
 `Digital`/`Analog` and the payload type names, is the value type itself, `bool` against `double`;
 the fault on the analog input, its message, its handler and its provider face (`AC-IO-011.*`), which
-a digital input has none of because no known hardware reports one; what the analog
-documentation says a value means; the analog output handler's refusal of a non-finite command
-(`AC-IO-007.3`), which a truth value has no counterpart for; the English article each package's noun
-takes; each package's `using` block sorted by its own namespace names, which puts
-`Vion.Dale.Sdk.Core` in a different place in each `ConfigureServices.cs`; and the wire's own
-abbreviations `DI`/`DO` and `AI`/`AO` inside log templates.
+a digital input does not carry because nothing has needed it — hardware that could report one
+exists, such as a terminal that watches its sensors' supply, and a fault would join `IDigitalInput`
+the way it joined `IAnalogInput`; what the analog documentation says a value means; the analog
+output handler's refusal of a non-finite command (`AC-IO-007.3`), which a truth value has no
+counterpart for; the English article each package's noun takes; each package's `using` block sorted
+by its own namespace names, which puts `Vion.Dale.Sdk.Core` in a different place in each
+`ConfigureServices.cs`; and the wire's own abbreviations `DI`/`DO` and `AI`/`AO` inside log
+templates.
 
 **Analog against temperature.** The temperature package is the analog one's input half; it has no
 output, since nothing commands a temperature through this contract. What the diff still shows, after
 normalising `Analog`/`Temperature` and `Ai`/`Ti`, is the missing output registration, the English
-article, what the documentation says a value means, and the two default bodies on the analog faces:
+article, what the documentation says a value means, and the default bodies on the analog faces:
 `Fault` and `Drive(value, fault)` joined interfaces that were already published, and the temperature
 faces had them from the start.
 
@@ -471,9 +472,9 @@ its rows — the packages are one design, so a criterion per package would multi
 more.
 
 One suite outside this area proves criteria of it and is cited, never copied: the development host's
-SmokeHost scenarios, which drive the four round-trips and a fault through a pair over a live host at
-Tier 1 (`AC-SCEN-*`) while the suites here own the in-process half. The packages' TestKit test
-projects are **not** cited here. What they assert is that the TestKit's raise-and-verify helpers
-pair up over a fixture block — the helpers' own contract, not a rule this page declares — and citing
-one would additionally hold it to the gated test style, which is the rewrite the TestKit area's own
-pass owns. Cross-citing them is that pass's call, not this one's.
+SmokeHost scenarios, which drive the round-trips and a fault through a pair over a live host at Tier
+1 (`AC-SCEN-*`) while the suites here own the in-process half. The packages' TestKit test projects
+are **not** cited here. What they assert is that the TestKit's raise-and-verify helpers pair up over
+a fixture block — the helpers' own contract, not a rule this page declares — and citing one would
+additionally hold it to the gated test style, which is the rewrite the TestKit area's own pass owns.
+Cross-citing them is that pass's call, not this one's.

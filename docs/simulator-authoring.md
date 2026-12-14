@@ -17,7 +17,7 @@ This page is the authoring side.
 
 ## 1. Do you need a provider face at all?
 
-The SDK already ships five, beside their consumer faces in `Vion.Dale.Sdk.DigitalIo`,
+The SDK already ships these, beside their consumer faces in `Vion.Dale.Sdk.DigitalIo`,
 `Vion.Dale.Sdk.AnalogIo` and `Vion.Dale.Sdk.TemperatureIo`:
 
 | Consumer face | Provider face | What the simulator gets |
