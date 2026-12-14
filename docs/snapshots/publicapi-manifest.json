@@ -14,6 +14,8 @@
     "Vion.Dale.Sdk.Modbus.Rtu.TestKit",
     "Vion.Dale.Sdk.Modbus.Tcp",
     "Vion.Dale.Sdk.Modbus.Tcp.TestKit",
+    "Vion.Dale.Sdk.TemperatureIo",
+    "Vion.Dale.Sdk.TemperatureIo.TestKit",
     "Vion.Dale.Sdk.TestKit"
   ],
   "types": [
@@ -177,6 +179,11 @@
     "Vion.Dale.Sdk.Modbus.Tcp.TestKit.WriteEvent",
     "Vion.Dale.Sdk.Modbus.Tcp.TestKit.WriteEventKind",
     "Vion.Dale.Sdk.Mqtt.RegistrationSecret",
+    "Vion.Dale.Sdk.TemperatureIo.Input.ITemperatureInput",
+    "Vion.Dale.Sdk.TemperatureIo.Input.ITemperatureInputProvider",
+    "Vion.Dale.Sdk.TemperatureIo.Input.TemperatureInputChanged",
+    "Vion.Dale.Sdk.TemperatureIo.TestKit.ITemperatureInputExtensions",
+    "Vion.Dale.Sdk.TemperatureIo.TestKit.LogicBlockTestContextExtensions",
     "Vion.Dale.Sdk.TestKit.Constants",
     "Vion.Dale.Sdk.TestKit.EmissionPolicyMode",
     "Vion.Dale.Sdk.TestKit.ILoggerMockExtensions",

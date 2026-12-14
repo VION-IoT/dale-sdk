@@ -114,6 +114,7 @@ namespace Vion.Dale.Sdk.Generators.Test
             ("Vion.Dale.Sdk.TestKit", "Vion.Dale.Sdk.TestKit"),
             ("Vion.Dale.Sdk.DigitalIo.TestKit", "Vion.Dale.Sdk.DigitalIo.TestKit"),
             ("Vion.Dale.Sdk.AnalogIo.TestKit", "Vion.Dale.Sdk.AnalogIo.TestKit"),
+            ("Vion.Dale.Sdk.TemperatureIo.TestKit", "Vion.Dale.Sdk.TemperatureIo.TestKit"),
             ("Vion.Dale.Sdk.Modbus.Rtu.TestKit", "Vion.Dale.Sdk.Modbus.Rtu.TestKit"),
             ("Vion.Dale.Sdk.Modbus.Tcp.TestKit", "Vion.Dale.Sdk.Modbus.Tcp.TestKit"),
             ("Vion.Dale.Sdk.Http.TestKit", "Vion.Dale.Sdk.Http.TestKit"),
@@ -225,6 +226,7 @@ namespace Vion.Dale.Sdk.Generators.Test
         [DataRow("Vion.Dale.Sdk.TestKit")]
         [DataRow("Vion.Dale.Sdk.DigitalIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.AnalogIo.TestKit")]
+        [DataRow("Vion.Dale.Sdk.TemperatureIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Rtu.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Tcp.TestKit")]
         [DataRow("Vion.Dale.Sdk.Http.TestKit")]
@@ -330,6 +332,7 @@ namespace Vion.Dale.Sdk.Generators.Test
         [DataRow("Vion.Dale.Sdk.TestKit")]
         [DataRow("Vion.Dale.Sdk.DigitalIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.AnalogIo.TestKit")]
+        [DataRow("Vion.Dale.Sdk.TemperatureIo.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Rtu.TestKit")]
         [DataRow("Vion.Dale.Sdk.Modbus.Tcp.TestKit")]
         [DataRow("Vion.Dale.Sdk.Http.TestKit")]
