@@ -24,6 +24,13 @@ namespace Vion.Dale.DevHost.Test
     {
         private static readonly LogicBlockContractId ContractId = new(new LogicBlockId("lb1"), "c1");
 
+        public enum AnnotatedMark
+        {
+            Broken,
+
+            Doubtful,
+        }
+
         [TestMethod]
         [TestProperty("spec", "AC-SCEN-008.3")]
         [TestProperty("spec", "AC-SCEN-008.2")]
@@ -274,13 +281,6 @@ namespace Vion.Dale.DevHost.Test
         private readonly record struct SetInitOnly
         {
             public bool Enforced { get; init; }
-        }
-
-        public enum AnnotatedMark
-        {
-            Broken,
-
-            Doubtful,
         }
 
         private enum DemandScope

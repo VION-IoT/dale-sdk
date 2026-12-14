@@ -23,10 +23,10 @@ namespace Vion.Dale.Sdk.TemperatureIo.TestKit
         /// <param name="tolerance">The inclusive tolerance for the value comparison; the default of 0 means exact equality.</param>
         /// <param name="times">The expected number of drives, or null for once.</param>
         public static void VerifyTemperatureInputDriven<TLogicBlock>(this LogicBlockTestContext<TLogicBlock> testContext,
-                                                                ITemperatureInputProvider? temperatureInputProvider = null,
-                                                                double? value = null,
-                                                                double tolerance = 0,
-                                                                Times? times = null)
+                                                                     ITemperatureInputProvider? temperatureInputProvider = null,
+                                                                     double? value = null,
+                                                                     double tolerance = 0,
+                                                                     Times? times = null)
             where TLogicBlock : LogicBlockBase
         {
             string? identifier = null;

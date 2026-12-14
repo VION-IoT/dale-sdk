@@ -23,16 +23,16 @@ namespace Vion.Dale.Sdk.AnalogIo.Input
     public interface IAnalogInput
     {
         /// <summary>
-        ///     Occurs when the analog input state changes.
-        /// </summary>
-        event EventHandler<double>? InputChanged;
-
-        /// <summary>
         ///     Why the last value received is not good, or null while it is and before the first one.
         /// </summary>
         InputFault? Fault
         {
             get => null;
         }
+
+        /// <summary>
+        ///     Occurs when the analog input state changes.
+        /// </summary>
+        event EventHandler<double>? InputChanged;
     }
 }

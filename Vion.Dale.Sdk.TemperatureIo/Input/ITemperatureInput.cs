@@ -20,13 +20,13 @@ namespace Vion.Dale.Sdk.TemperatureIo.Input
     public interface ITemperatureInput
     {
         /// <summary>
-        ///     Occurs when the temperature input state changes.
-        /// </summary>
-        event EventHandler<double>? InputChanged;
-
-        /// <summary>
         ///     Why the last value received is not good, or null while it is and before the first one.
         /// </summary>
         InputFault? Fault { get; }
+
+        /// <summary>
+        ///     Occurs when the temperature input state changes.
+        /// </summary>
+        event EventHandler<double>? InputChanged;
     }
 }

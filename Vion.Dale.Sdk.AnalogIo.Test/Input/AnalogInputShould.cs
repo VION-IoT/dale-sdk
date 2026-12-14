@@ -120,6 +120,7 @@ namespace Vion.Dale.Sdk.AnalogIo.Test.Input
             public event EventHandler<double>? InputChanged
             {
                 add { }
+
                 remove { }
             }
         }

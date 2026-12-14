@@ -52,7 +52,8 @@ namespace Vion.Dale.Sdk.Test.Abstractions
             var skipped = handlers.Where(handler => handler.GetCustomAttribute<DevelopmentOnlyHandlerAttribute>() is not null).Select(handler => handler.Name);
 
             // Assert
-            CollectionAssert.AreEquivalent(new[] { "DigitalInputHandler", "DigitalOutputHandler", "AnalogInputHandler", "AnalogOutputHandler", "TemperatureInputHandler" }, registered.ToList());
+            CollectionAssert.AreEquivalent(new[] { "DigitalInputHandler", "DigitalOutputHandler", "AnalogInputHandler", "AnalogOutputHandler", "TemperatureInputHandler" },
+                                           registered.ToList());
             CollectionAssert.AreEquivalent(new[]
                                            {
                                                "DigitalInputProviderHandler", "DigitalOutputProviderHandler", "AnalogInputProviderHandler", "AnalogOutputProviderHandler",
