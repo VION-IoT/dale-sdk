@@ -6,19 +6,19 @@ trace: enforced
 
 What the SDK guarantees a logic-block author who wants to test a block on their own machine, with no
 runtime, no broker, no device and no development host. Packable packages ship it — the core kit
-`Vion.Dale.Sdk.TestKit`, the I/O kits `Vion.Dale.Sdk.DigitalIo.TestKit` and
-`Vion.Dale.Sdk.AnalogIo.TestKit`, the Modbus kits `Vion.Dale.Sdk.Modbus.Rtu.TestKit` and
-`Vion.Dale.Sdk.Modbus.Tcp.TestKit`, the HTTP kit `Vion.Dale.Sdk.Http.TestKit` and the M-Bus kit
-`Vion.Dale.Sdk.MBus.TestKit`. Area code `TKIT`.
+`Vion.Dale.Sdk.TestKit`, the I/O kits `Vion.Dale.Sdk.DigitalIo.TestKit`,
+`Vion.Dale.Sdk.AnalogIo.TestKit` and `Vion.Dale.Sdk.TemperatureIo.TestKit`, the Modbus kits
+`Vion.Dale.Sdk.Modbus.Rtu.TestKit` and `Vion.Dale.Sdk.Modbus.Tcp.TestKit`, the HTTP kit
+`Vion.Dale.Sdk.Http.TestKit` and the M-Bus kit `Vion.Dale.Sdk.MBus.TestKit`. Area code `TKIT`.
 Process: [`../spec-process.md`](../spec-process.md).
 
-The core kit is the substrate and the other five extend it. `LogicBlockTestContext<TLogicBlock>` is
-an actor context that records what a block sends and hosts a controllable clock; the I/O kits add a
+The core kit is the substrate and the others extend it. `LogicBlockTestContext<TLogicBlock>` is an
+actor context that records what a block sends and hosts a controllable clock; the I/O kits add a
 raise helper per face and a verification per direction; the Modbus kits add response simulation, a
 fake client, two harnesses and a synchronous request queue; the HTTP kit adds a client harness that
-holds every request for a scripted answer and a server harness over an in-memory transport. **A kit is a published package**, so
-every helper, default, exception type and message shape below is a contract with readers outside this
-repository.
+holds every request for a scripted answer and a server harness over an in-memory transport. **A kit
+is a published package**, so every helper, default, exception type and message shape below is a
+contract with readers outside this repository.
 
 The spine is the order an author meets the machinery: constructing a block, what `Build()` does to
 it, the knobs, what the context records, the verification family, the raise helpers, the value
@@ -28,15 +28,15 @@ Cited rather than restated: [`block-lifecycle.md`](block-lifecycle.md) for the p
 drives (`AC-LIFE-*`); [`emission.md`](emission.md) for the emission policy the kit can force on
 (`AC-EMIT-001.3`, `AC-EMIT-001.4`); [`config-gating.md`](config-gating.md) for what an instantiation
 parameter resolves against (`AC-GATE-012.1`); [`contracts.md`](contracts.md) for the binder's own
-rules (`AC-BIND-*`); [`modbus.md`](modbus.md) for the client, the queue and the link policy the fakes
-stand in for (`AC-MODB-*`); [`io.md`](io.md) for the four faces and the value contract (`AC-IO-*`);
-[`http.md`](http.md) for the client pipeline and the hosted server the HTTP kit composes (`AC-HTTP-*`).
-Architecture decision
-[`0081`](../../architecture/decisions/0081-inclusion-gates-resolve-at-bind.md) is the design authority
-for where a kit's own discovery diverges from a host's, and is cited, never re-argued. Two more name
-these kits as the shape they were decided around rather than as their subject:
-[`0118`](../../architecture/decisions/0118-sdk-owns-protocol-link-diagnostics.md) (`:74`), whose link
-diagnostics are driven through the synchronous queue below, and
+rules (`AC-BIND-*`); [`modbus.md`](modbus.md) for the client, the queue and the link policy the
+fakes stand in for (`AC-MODB-*`); [`io.md`](io.md) for the faces and the value contract (`AC-IO-*`);
+[`http.md`](http.md) for the client pipeline and the hosted server the HTTP kit composes
+(`AC-HTTP-*`). Architecture decision
+[`0081`](../../architecture/decisions/0081-inclusion-gates-resolve-at-bind.md) is the design
+authority for where a kit's own discovery diverges from a host's, and is cited, never re-argued. Two
+more name these kits as the shape they were decided around rather than as their subject:
+[`0118`](../../architecture/decisions/0118-sdk-owns-protocol-link-diagnostics.md) (`:74`), whose
+link diagnostics are driven through the synchronous queue below, and
 [`0119`](../../architecture/decisions/0119-transaction-receipt-in-callback-signature.md) (`:63`,
 `:66`), whose receipt is what the RTU kit's simulations stamp.
 
@@ -210,8 +210,9 @@ label so a reader stops expecting it to narrow anything.
 ## The raise helpers
 
 - `AC-TKIT-006.1` (Ubiquitous): THE SYSTEM SHALL raise on an input face, an output face and an
-  output provider face the event that face declares, carrying the given value, in both the digital
-  and the analog kit, and SHALL offer no raise helper for an input provider face.
+  output provider face the event that face declares, carrying the given value, in every I/O kit
+  whose package has that face, SHALL let a test raise an analog and a temperature input with a fault
+  beside the value, and SHALL offer no raise helper for an input provider face.
 - `AC-TKIT-006.2` (Event-driven): WHEN a raise helper is given no face, or a face that is not the
   implementation the SDK ships, THE SYSTEM SHALL refuse it, naming the argument or the event it
   cannot raise.
@@ -220,7 +221,8 @@ label so a reader stops expecting it to narrow anything.
 `AC-TKIT-006.1`'s absence is the faces' own shape rather than a gap: an input provider face carries a
 `Drive` operation and no event ([`io.md`](io.md)), so there is nothing on it to raise. What a
 simulator drove is asserted, not raised. The inventory of faces the helpers raise on is
-[`io.md`](io.md)'s `AC-IO-001.1`, cited rather than re-listed here.
+[`io.md`](io.md)'s `AC-IO-001.1`, cited rather than re-listed here. The raise with a fault is an
+overload beside the one without, not an optional parameter, which would break a published signature.
 
 `AC-TKIT-006.2`'s second refusal is what makes the helpers safe to hand a mock: a raise reaches the
 face's own message loop, which only the shipped implementation has, so a mocked face is refused at
@@ -236,21 +238,25 @@ criterion's own marker says.
 ## The value a verification compares
 
 - `AC-TKIT-007.1` (Ubiquitous): THE SYSTEM SHALL assert that an output face was set, an output
-  provider confirmed or an input provider drove a value, in both kits, treating an omitted face as
-  any face of that kind and an omitted value as any value, and SHALL refuse a face that is not the
-  implementation the SDK ships.
+  provider confirmed or an input provider drove a value, in every I/O kit whose package has that
+  face, treating an omitted face as any face of that kind and an omitted value as any value, and
+  SHALL refuse a face that is not the implementation the SDK ships.
 - `AC-TKIT-007.2` (Ubiquitous): THE SYSTEM SHALL compare a digital value for equality and an analog
-  value within an inclusive tolerance defaulting to zero, and SHALL match an analog value that is
-  bit-identical to the expected one at any tolerance, a non-number and both infinities included.
-- `AC-TKIT-007.3` (Event-driven): WHEN an analog verification is given a tolerance that is not a
-  finite number of at least zero THE SYSTEM SHALL refuse it, naming the tolerance.
+  or a temperature value within an inclusive tolerance defaulting to zero, and SHALL match an analog
+  or a temperature value that is bit-identical to the expected one at any tolerance, a non-number
+  and both infinities included.
+- `AC-TKIT-007.3` (Event-driven): WHEN an analog or a temperature verification is given a tolerance
+  that is not a finite number of at least zero THE SYSTEM SHALL refuse it, naming the tolerance.
 
-`AC-TKIT-007.2` states one rule over two value types, and the analog half carries the whole of the
-difference. A truth value has no near miss, so the digital comparison is equality and takes no
-tolerance. A real number has near misses, so the analog comparison takes an inclusive tolerance
-defaulting to zero — and compares **bit equality first**, because a block can set a non-number or
-either infinity, and the difference comparison is false for every one of them against itself at
-every tolerance. A signed zero matches an unsigned one either way.
+`AC-TKIT-007.2` states one rule over two value types, and the real-number half carries the whole of
+the difference. A truth value has no near miss, so the digital comparison is equality and takes no
+tolerance. A real number has near misses, so the analog and the temperature comparison take an
+inclusive tolerance defaulting to zero — and compare **bit equality first**, because a block can set
+a non-number or either infinity, and the difference comparison is false for every one of them
+against itself at every tolerance. A signed zero matches an unsigned one either way.
+
+No verification looks at the fault a simulator drove beside a value: a test that cares matches the
+message itself through the core kit's contract verification (`AC-TKIT-005.*`).
 
 `AC-TKIT-007.3` is the sibling rule. A tolerance is a width, so it is a number of at least zero: a
 non-number or a negative one empties the band and rejects even an exact value, which no caller can
@@ -638,9 +644,9 @@ fixture logic block is how it is driven — the ideal-echo recipe of
 [`../simulator-authoring.md`](../simulator-authoring.md) — so a test exercises the helper rather than
 the thing the helper stands in for.
 
-The two I/O kits' suites are mirrors, as their packages are: one design over two value types, with
-the value type as the row of each rule. What legitimately differs is the tolerance family, which
-exists only on the analog side because a truth value has no near miss.
+The I/O kits' suites are mirrors, as their packages are: one design, with the value type as the row of
+each rule. What legitimately differs is the tolerance family and the raise with a fault, which the
+digital kit has neither of, and the output half, which the temperature kit has none of.
 
 A suite that proves another area's criteria stays cited to that area, which is why a third of the
 tests in these projects cite another page. The core kit's

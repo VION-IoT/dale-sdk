@@ -45,7 +45,7 @@ change that adds its code to `owns:` and its row here.
 | [`cli.md`](specs/cli.md) | `CLI` | the CLI help snapshot |
 | [`block-lifecycle.md`](specs/block-lifecycle.md) | `LIFE` | the lifecycle messages and their ordering |
 | [`modbus.md`](specs/modbus.md) | `MODB` | the Link and Connection structs, the committed scenarios, the `modbus-smoke` skill |
-| [`io.md`](specs/io.md) | `IO` | the DigitalIo and AnalogIo contracts |
+| [`io.md`](specs/io.md) | `IO` | the DigitalIo, AnalogIo and TemperatureIo contracts |
 | [`testkit.md`](specs/testkit.md) | `TKIT` | the test kits' public surface |
 | [`http.md`](specs/http.md) | `HTTP` | the Http contract |
 | [`mbus.md`](specs/mbus.md) | `MBUS` | the MBus contract and the captured telegrams its decoder is tested against |

@@ -40,7 +40,7 @@ Shipped from this repository on every release:
 | `Vion.Dale.Cli` | `dale` — the .NET global tool developers use day-to-day |
 | `Vion.Dale.Sdk` | Core SDK — `LogicBlockBase`, attributes, introspection, source generator |
 | `Vion.Dale.Sdk.Http` | HTTP client extensions |
-| `Vion.Dale.Sdk.DigitalIo` / `Vion.Dale.Sdk.AnalogIo` | Digital and analog I/O contracts |
+| `Vion.Dale.Sdk.DigitalIo` / `Vion.Dale.Sdk.AnalogIo` / `Vion.Dale.Sdk.TemperatureIo` | Digital, analog and temperature I/O contracts |
 | `Vion.Dale.Sdk.Modbus.Core` / `.Tcp` / `.Rtu` | Modbus bindings |
 | `Vion.Dale.Sdk.TestKit` (+ I/O-specific TestKits) | Test helpers for logic blocks |
 | `Vion.Dale.ProtoActor` / `Vion.Dale.Plugin` | Actor system + plugin load context |

@@ -393,6 +393,13 @@ Each in its own repository and its own change; nothing is filed.
   messages, through `DefaultOptions`, and there a misspelt fault in a scenario is to be refused, not read as
   `Error`.
 - 2026-12-14: the converter passed in the NativeAOT binary, in `vion-contracts`' `aot-proof` check.
+- 2026-12-14: the codec finds out whether another member is set by building the struct from the scalar alone
+  and comparing, so a member whose unset state is not null or zero is judged right too.
+- 2026-12-14: the SmokeHost reads the temperature in a block and a topology of their own, `BoilerBlock`,
+  `TemperatureSensorSimBlock` and `sensor-fault`, not in `IoBlock`: a golden topology pins `IoBlock`'s contracts.
+- 2026-12-14: the DevHost's page takes the number out of a value that carries a fault, and its scenario
+  editor shows such a value as JSON. Both showed an empty field. The analog field had the same gap and is
+  fixed with it; no other scalar contract carries a second member.
 
 ---
 

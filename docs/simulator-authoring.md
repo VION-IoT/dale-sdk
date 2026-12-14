@@ -17,17 +17,21 @@ This page is the authoring side.
 
 ## 1. Do you need a provider face at all?
 
-The SDK already ships four, beside their consumer faces in `Vion.Dale.Sdk.DigitalIo` /
-`Vion.Dale.Sdk.AnalogIo`:
+The SDK already ships five, beside their consumer faces in `Vion.Dale.Sdk.DigitalIo`,
+`Vion.Dale.Sdk.AnalogIo` and `Vion.Dale.Sdk.TemperatureIo`:
 
 | Consumer face | Provider face | What the simulator gets |
 |---|---|---|
 | `IDigitalOutput` | `IDigitalOutputProvider` | `event SetReceived(bool)`, `Confirm(bool)` |
 | `IDigitalInput` | `IDigitalInputProvider` | `Drive(bool)` |
 | `IAnalogOutput` | `IAnalogOutputProvider` | `event SetReceived(double)`, `Confirm(double)` |
-| `IAnalogInput` | `IAnalogInputProvider` | `Drive(double)` |
+| `IAnalogInput` | `IAnalogInputProvider` | `Drive(double)`, `Drive(double, InputFault)` |
+| `ITemperatureInput` | `ITemperatureInputProvider` | `Drive(double)`, `Drive(double, InputFault)` |
 
-If your bench only needs digital / analog I/O, skip to §3 — you write a block, not a contract.
+Beside `InputFault.Error`, drive 0, as real hardware sends it ([`specs/io.md`](specs/io.md) § The
+fault).
+
+If your bench only needs these, skip to §3 — you write a block, not a contract.
 
 You author a provider face when you own a contract of your own (a PPC contract, a site protocol) and
 want a behaving peer for it. Section 2 is that recipe.
