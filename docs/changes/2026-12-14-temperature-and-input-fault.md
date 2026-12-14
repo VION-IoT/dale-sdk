@@ -385,7 +385,14 @@ Each in its own repository and its own change; nothing is filed.
 > `YYYY-MM-DD: <what changed and why>`. Never inline in a spec page. A checkpoint that fixes a
 > CLASS bug states the sibling sweep (done / N/A / handed off).
 
-- _(none yet — append as implementation diverges from Full design)_
+- 2026-12-14: in `vion-contracts`, the two payloads name `InputFaultConverter` on their `Fault` property too,
+  beside the one on the enum. Options that carry a `JsonStringEnumConverter`, as `JsonSerialization.DefaultOptions`
+  does, override the enum's own, and that converter throws on an unknown name.
+- 2026-12-14: `AnalogInputChanged` and `TemperatureInputChanged` do not name it. The handlers read the wire
+  through `HwJsonContext`, where the enum's own converter counts. Only the DevHost's codec decodes the two
+  messages, through `DefaultOptions`, and there a misspelt fault in a scenario is to be refused, not read as
+  `Error`.
+- 2026-12-14: the converter passed in the NativeAOT binary, in `vion-contracts`' `aot-proof` check.
 
 ---
 
