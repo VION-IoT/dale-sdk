@@ -24,7 +24,7 @@
 
     <!-- The analyzer-wiring probe is source for OTHER projects' builds, never for this one: it names SDK
          types this project does not reference. AnalyzerWiringShould links it into Vion.Dale.Sdk.DigitalIo /
-         .AnalogIo under -p:DaleAnalyzerWiringProbe=true and requires DALE046 to fail those builds. -->
+         .AnalogIo / .TemperatureIo under -p:DaleAnalyzerWiringProbe=true and requires DALE046 to fail those builds. -->
     <ItemGroup>
         <Compile Remove="AnalyzerWiring\**"/>
         <None Include="AnalyzerWiring\**"/>

@@ -35,6 +35,7 @@
         <ProjectReference Include="..\Vion.Dale.Sdk\Vion.Dale.Sdk.csproj"/>
         <ProjectReference Include="..\Vion.Dale.Sdk.DigitalIo\Vion.Dale.Sdk.DigitalIo.csproj"/>
         <ProjectReference Include="..\Vion.Dale.Sdk.AnalogIo\Vion.Dale.Sdk.AnalogIo.csproj"/>
+        <ProjectReference Include="..\Vion.Dale.Sdk.TemperatureIo\Vion.Dale.Sdk.TemperatureIo.csproj"/>
         <ProjectReference Include="..\Vion.Dale.ProtoActor\Vion.Dale.ProtoActor.csproj"/>
     </ItemGroup>
 </Project>
