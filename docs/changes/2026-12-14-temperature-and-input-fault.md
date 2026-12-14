@@ -90,9 +90,11 @@ Nothing is built. The wire half is `vion-contracts`' and comes first; this repos
 Each with the recommendation first.
 
 1. **(c) A flag or a reason?**
-   - **(a) A reason, one of three (recommended).** A block can treat a tank sensor just under 4 mA as
-     empty, and still go to its safe state on a broken sensor.
+   - **(a) A reason, one of three (recommended).** A block can go on with a reading just past its range,
+     and still go to its safe state on a broken sensor, where the terminal tells the two apart.
    - (b) A flag. Simpler, but the two cases look the same, and adding the reason later is a second field.
+   - OUTCOME 2026-12-14, in part: a reason. Open: which reasons to start with, whether under and over
+     range are one, and whether the type is an enum or string constants.
 2. **(c) How does a block see it?**
    - **(a) A property `Fault` on the input, next to the event (recommended).** Existing blocks keep
      compiling and running. A block can forget to look at it.
@@ -100,19 +102,25 @@ Each with the recommendation first.
      has two events for one message.
    - Changing the existing event is not open before 1.0: releases must stay binary-compatible
      (`SYS-API-003`).
+   - Open 2026-12-14: whether `Fault` is the word.
 3. **(c) What is a ±10 V signal?**
    - **(a) −1 to 1, with 0 V as 0 (recommended).** Setting an output to 0 then means 0 V. A 0 to 10 V
      sensor reads 0 to 1 on either terminal.
    - (b) 0 to 1, with 0 V as 0.5. One rule without an exception, but setting 0 drives −10 V.
+   - OUTCOME 2026-12-14: (a), "probably as recommended", on the question whether a terminal delivers
+     this. Beckhoff's KL3404 and KL3408 do, as −32768 to 32767 with 0 V as 0, and its KL4434 and KL4438
+     take the same. None is known to be in use.
 4. **(c) What does a provider send when the signal is past its range?**
    - **(a) What it measured, such as 1.02, never clamped by the provider (recommended).** A block that
      wants 0 to 1 clamps for itself. Only `fault` says a value is not good; the number alone never does.
    - (b) Always 0 to 1, clamped. Tidier numbers, but the reading is lost.
+   - OUTCOME 2026-12-14, in part: (a). Open: what stands beside an `Error`.
 5. **(c) The names, which can never change once a block is bound to them?**
    - **(a) Contract type `TemperatureInput`, topic `hw/ti/state`, package `Vion.Dale.Sdk.TemperatureIo`
      (recommended).** They follow `AnalogInput`, `hw/ai` and `AnalogIo`.
    - (b) The topic written out, `hw/temperature/state`. Easier to read in a broker, unlike its
      neighbours.
+   - OUTCOME 2026-12-14: (a).
 
 ---
 
