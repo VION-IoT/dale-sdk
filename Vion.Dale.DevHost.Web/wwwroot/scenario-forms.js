@@ -250,8 +250,10 @@ export function valueEditorFor(schema) {
 // GATED so it auto-retires: if a contract value schema ever appears, callers pass it to valueEditorFor and
 // this convention layer is bypassed — no other change. Token families per format.js contractTypeShort.
 const SCALAR_CONTRACT = { DigitalInput: 'bool', DigitalOutput: 'bool', AnalogInput: 'number', AnalogOutput: 'number', TemperatureInput: 'number' };
-export function contractValueEditor(contractType, valueSchema) {
+export function contractValueEditor(contractType, valueSchema, value) {
     if (valueSchema) return valueEditorFor(valueSchema);              // future: backend exposes it → retire the fallback
+    // An input's value with a fault beside it ({ value, fault }) is an object, which a scalar control shows as empty.
+    if (value !== null && typeof value === 'object') return { control: 'rawJson' };
     const control = SCALAR_CONTRACT[contractType];
     return control ? { control } : { control: 'rawJson' };
 }

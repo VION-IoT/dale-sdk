@@ -2573,7 +2573,7 @@ const StepRow = {
         const spSetSchema = computed(() => {
             // contractValueEditor returns {control}; ValueEditor consumes a schema, so synthesize a minimal
             // schema for the scalar families and let null (raw-JSON) fall through for the rest.
-            const editor = contractValueEditor(contractTypeFor(props.row.serviceProviderSet));
+            const editor = contractValueEditor(contractTypeFor(props.row.serviceProviderSet), null, props.row.value);
             if (editor.control === 'bool') return { type: 'boolean' };
             if (editor.control === 'number') return { type: 'number' };
             return null; // rawJson
