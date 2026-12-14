@@ -60,6 +60,23 @@ namespace Vion.Examples.Energy.Test
             _sut.OnTimer();
         }
 
+        [Theory]
+        [InlineData(1, 0.1)]
+        [InlineData(5, 0.5)]
+        public void OnTimer_SetStateOfChargeOutputToShareOfCapacity(double chargingHours, double expectedShare)
+        {
+            // Arrange
+            WarmUp();
+            _sut.HandleCommand(new ControllableElectricityBufferContract.Command(10.0, 0.0));
+            AdvanceTime(TimeSpan.FromHours(chargingHours));
+
+            // Act
+            _sut.OnTimer();
+
+            // Assert
+            _testContext.VerifyAnalogOutputSet(_sut.StateOfChargeOutput, expectedShare, 0.001);
+        }
+
         [Fact]
         public void HandleCommand_ClampDischargingToZeroWhenEmpty()
         {
@@ -189,25 +206,6 @@ namespace Vion.Examples.Energy.Test
 
             // 10 kWh into 100 kWh battery → 10%
             Assert.Equal(10.0, _sut.StateOfCharge, 1);
-        }
-
-        // --- OnTimer: analog output ---
-
-        [Theory]
-        [InlineData(1, 0.1)]
-        [InlineData(5, 0.5)]
-        public void OnTimer_SetStateOfChargeOutputToShareOfCapacity(double chargingHours, double expectedShare)
-        {
-            // Arrange
-            WarmUp();
-            _sut.HandleCommand(new ControllableElectricityBufferContract.Command(10.0, 0.0));
-            AdvanceTime(TimeSpan.FromHours(chargingHours));
-
-            // Act
-            _sut.OnTimer();
-
-            // Assert
-            _testContext.VerifyAnalogOutputSet(_sut.StateOfChargeOutput, expectedShare, 0.001);
         }
     }
 }

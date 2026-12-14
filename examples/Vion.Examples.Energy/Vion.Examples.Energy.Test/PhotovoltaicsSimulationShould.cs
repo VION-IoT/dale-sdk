@@ -12,25 +12,11 @@ namespace Vion.Examples.Energy.Test
 {
     public class PhotovoltaicsSimulationShould
     {
-        public PhotovoltaicsSimulationShould()
-        {
-            _meteoServiceMock.Setup(service => service.Subscribe(It.IsAny<LogicBlockBase>(),
-                                                                 It.IsAny<double>(),
-                                                                 It.IsAny<double>(),
-                                                                 WeatherVariables.ShortwaveRadiation,
-                                                                 It.IsAny<Action<WeatherData>>(),
-                                                                 It.IsAny<Action<Exception>?>()))
-                             .Callback((LogicBlockBase _, double _, double _, WeatherVariables _, Action<WeatherData> update, Action<Exception>? _) => _updateWeather = update)
-                             .Returns(new Mock<IMeteoSubscription>().Object);
-
-            _sut = new PhotovoltaicsSimulation(_timeProvider,
-                                               _meteoServiceMock.Object,
-                                               new Mock<IGeolocationService>().Object,
-                                               LogicBlockTestHelper.CreateLoggerMock().Object);
-            _testContext = _sut.InitializeForTest();
-        }
-
         private readonly Mock<IMeteoService> _meteoServiceMock = new();
+
+        private readonly PhotovoltaicsSimulation _sut;
+
+        private readonly LogicBlockTestContext<PhotovoltaicsSimulation> _testContext;
 
         private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026,
                                                                                  1,
@@ -40,11 +26,27 @@ namespace Vion.Examples.Energy.Test
                                                                                  0,
                                                                                  TimeSpan.Zero));
 
-        private readonly PhotovoltaicsSimulation _sut;
-
-        private readonly LogicBlockTestContext<PhotovoltaicsSimulation> _testContext;
-
         private Action<WeatherData>? _updateWeather;
+
+        public PhotovoltaicsSimulationShould()
+        {
+            _meteoServiceMock.Setup(service => service.Subscribe(It.IsAny<LogicBlockBase>(),
+                                                                 It.IsAny<double>(),
+                                                                 It.IsAny<double>(),
+                                                                 WeatherVariables.ShortwaveRadiation,
+                                                                 It.IsAny<Action<WeatherData>>(),
+                                                                 It.IsAny<Action<Exception>?>()))
+                             .Callback((LogicBlockBase _,
+                                        double _,
+                                        double _,
+                                        WeatherVariables _,
+                                        Action<WeatherData> update,
+                                        Action<Exception>? _) => _updateWeather = update)
+                             .Returns(new Mock<IMeteoSubscription>().Object);
+
+            _sut = new PhotovoltaicsSimulation(_timeProvider, _meteoServiceMock.Object, new Mock<IGeolocationService>().Object, LogicBlockTestHelper.CreateLoggerMock().Object);
+            _testContext = _sut.InitializeForTest();
+        }
 
         // The default panel peaks at 7 kW, reached at 350 W/m².
         [Theory]
