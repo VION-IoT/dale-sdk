@@ -249,7 +249,7 @@ export function valueEditorFor(schema) {
 // convention; everything else (struct/array contracts) falls back to a raw-JSON editor. SCHEMA-PRESENCE-
 // GATED so it auto-retires: if a contract value schema ever appears, callers pass it to valueEditorFor and
 // this convention layer is bypassed — no other change. Token families per format.js contractTypeShort.
-const SCALAR_CONTRACT = { DigitalInput: 'bool', DigitalOutput: 'bool', AnalogInput: 'number', AnalogOutput: 'number' };
+const SCALAR_CONTRACT = { DigitalInput: 'bool', DigitalOutput: 'bool', AnalogInput: 'number', AnalogOutput: 'number', TemperatureInput: 'number' };
 export function contractValueEditor(contractType, valueSchema) {
     if (valueSchema) return valueEditorFor(valueSchema);              // future: backend exposes it → retire the fallback
     const control = SCALAR_CONTRACT[contractType];

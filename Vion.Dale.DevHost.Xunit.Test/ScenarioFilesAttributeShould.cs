@@ -33,7 +33,7 @@ namespace Vion.Dale.DevHost.Xunit.Test
             CollectionAssert.AreEquivalent(new[]
                                            {
                                                "showcase-tour", "io-control", "output-confirmation", "provider-faces", "paired-loop", "grid-demand", "plant-control",
-                                               "minimal-subset",
+                                               "minimal-subset", "input-fault",
                                            },
                                            byId.Keys.ToList());
             Assert.AreEqual("default", byId["showcase-tour"]);
@@ -44,6 +44,7 @@ namespace Vion.Dale.DevHost.Xunit.Test
             Assert.AreEqual("default", byId["grid-demand"]);
             Assert.AreEqual("default", byId["plant-control"]);
             Assert.AreEqual("minimal", byId["minimal-subset"]);
+            Assert.AreEqual("sensor-fault", byId["input-fault"]);
         }
 
         [TestMethod]

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "input-fault",
+  "topology": "sensor-fault",
+  "title": "Input fault — a broken temperature sensor through a pair, and an analog fault from a scenario",
+  "description": "The two ways a fault reaches an input. First through a wire: the topology pairs Boiler.Sensor with SensorSim.SensorChannel, the simulator drives 20 °C and the boiler heats. The bench breaks the sensor with a knob on the simulator, which drives 0 with an error: the fault arrives beside the value, the boiler stops heating and keeps its last good reading instead of taking 0 for a temperature. Repaired, the next good value clears the fault. Then from a step: an analog input takes a JSON object carrying value and fault, and the bare number after it is a good value again.",
+  "specs": ["smoke", "hal", "pairing", "AC-IO-010.4", "AC-SCEN-008.3"],
+  "watch": ["Boiler.Temperature", "Boiler.TemperatureFault", "Boiler.IsHeating", "IoBlock.CurrentLevel", "IoBlock.LevelFault"],
+  "steps": [
+    { "waitUntil": { "property": "Boiler.IsHeating", "equals": true }, "timeoutSeconds": 5, "label": "the simulated 20 °C arrive through the pair, and the boiler heats" },
+    { "expect": { "property": "Boiler.Temperature", "equals": 20 }, "label": "the reading is in °C, as driven", "spec": "pairing" },
+    { "set": "SensorSim.Broken", "value": true, "label": "the bench breaks the sensor — a knob on the simulator" },
+    { "waitUntil": { "property": "Boiler.TemperatureFault", "equals": "Error" }, "timeoutSeconds": 5, "label": "the fault arrives beside the value" },
+    { "expect": { "property": "Boiler.IsHeating", "equals": false }, "label": "the boiler stops heating", "spec": "pairing" },
+    { "expect": { "property": "Boiler.Temperature", "equals": 20 }, "label": "and does not take the 0 beside the error for a reading", "spec": "pairing" },
+    { "set": "SensorSim.Broken", "value": false, "label": "the bench repairs the sensor" },
+    { "waitUntil": { "property": "Boiler.TemperatureFault", "equals": null }, "timeoutSeconds": 5, "label": "the next good value clears the fault" },
+    { "expect": { "property": "Boiler.IsHeating", "equals": true }, "label": "and the boiler heats again", "spec": "pairing" },
+    { "serviceProviderSet": { "logicBlock": "IoBlock", "contract": "LevelInput" }, "value": { "value": 1.02, "fault": "OutOfRange" }, "label": "drive an analog input past its range, with the fault beside the value" },
+    { "waitUntil": { "property": "IoBlock.LevelFault", "equals": "OutOfRange" }, "timeoutSeconds": 5, "label": "the block sees the fault" },
+    { "expect": { "property": "IoBlock.CurrentLevel", "equals": 1.02, "tolerance": 0.001 }, "label": "and the value that was measured", "spec": "hal" },
+    { "serviceProviderSet": { "logicBlock": "IoBlock", "contract": "LevelInput" }, "value": 0.5, "label": "drive a bare number" },
+    { "waitUntil": { "property": "IoBlock.CurrentLevel", "equals": 0.5, "tolerance": 0.001 }, "timeoutSeconds": 5, "label": "the value arrives" },
+    { "expect": { "property": "IoBlock.LevelFault", "equals": null }, "label": "and is good again", "spec": "hal" }
+  ]
+}

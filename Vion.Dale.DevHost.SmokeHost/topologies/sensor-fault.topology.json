@@ -1,0 +1,26 @@
+{
+  "$schema": "./.dale/topology.schema.json",
+  "id": "sensor-fault",
+  "logicBlockInstances": [
+    {
+      "typeFullName": "Vion.Dale.DevHost.SmokeHost.LogicBlocks.BoilerBlock",
+      "name": "Boiler"
+    },
+    {
+      "typeFullName": "Vion.Dale.DevHost.SmokeHost.LogicBlocks.TemperatureSensorSimBlock",
+      "name": "SensorSim"
+    },
+    {
+      "typeFullName": "Vion.Dale.DevHost.SmokeHost.LogicBlocks.IoBlock",
+      "name": "IoBlock"
+    }
+  ],
+  "interfaceMappings": [],
+  "contractPairings": [
+    {
+      "a": { "logicBlockName": "Boiler", "contractIdentifier": "Sensor" },
+      "b": { "logicBlockName": "SensorSim", "contractIdentifier": "SensorChannel" }
+    }
+  ],
+  "contractMappings": []
+}

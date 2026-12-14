@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Extensions.Logging;
+using Vion.Contracts.Hw;
 using Vion.Dale.Sdk.AnalogIo.Input;
 using Vion.Dale.Sdk.AnalogIo.Output;
 using Vion.Dale.Sdk.Core;
@@ -47,9 +48,13 @@ namespace Vion.Dale.DevHost.SmokeHost.LogicBlocks
         [Presentation(Group = PropertyGroup.Status, Importance = Importance.Primary)]
         public bool IsEnabled { get; private set; }
 
-        [ServiceProperty(Title = "Aktueller Pegel", Unit = "V")]
+        [ServiceProperty(Title = "Aktueller Pegel")]
         [Presentation(Group = PropertyGroup.Status)]
         public double CurrentLevel { get; private set; }
+
+        [ServiceProperty(Title = "Fehler Pegel")]
+        [Presentation(Group = PropertyGroup.Status)]
+        public InputFault? LevelFault { get; private set; }
 
         [ServiceProperty(Title = "Aktiv bestätigt")]
         [Presentation(Group = PropertyGroup.Status)]
@@ -82,7 +87,11 @@ namespace Vion.Dale.DevHost.SmokeHost.LogicBlocks
         protected override void Ready()
         {
             EnableInput.InputChanged += (_, value) => IsEnabled = value;
-            LevelInput.InputChanged += (_, value) => CurrentLevel = value;
+            LevelInput.InputChanged += (_, value) =>
+                                       {
+                                           CurrentLevel = value;
+                                           LevelFault = LevelInput.Fault;
+                                       };
 
             // The confirmation half: what the service provider says it applied. Each confirmation is judged
             // against ITS OWN family's last command, so the flag reads "the last confirmation disagreed" and
@@ -109,6 +118,7 @@ namespace Vion.Dale.DevHost.SmokeHost.LogicBlocks
             // Stopping() needs the grace period VION-65 is about, and would be an unreliable smoke assertion.
             IsEnabled = false;
             CurrentLevel = 0;
+            LevelFault = null;
             ConfirmedActive = false;
             ConfirmedEcho = 0;
             ConfirmationMismatch = false;

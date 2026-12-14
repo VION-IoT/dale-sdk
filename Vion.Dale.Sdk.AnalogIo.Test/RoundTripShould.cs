@@ -16,8 +16,8 @@ namespace Vion.Dale.Sdk.AnalogIo.Test
     ///     runtime performs is the test's Act — nothing here pairs the faces for real.
     ///     <para>
     ///         Cross-tier: the same four trips are proven at Tier 1 by the SmokeHost's
-    ///         <c>provider-faces.scenario.json</c> and <c>paired-loop.scenario.json</c> over a live host; this
-    ///         suite owns the in-process half — the message each operation sends and the event each delivery raises.
+    ///         <c>provider-faces.scenario.json</c> and <c>paired-loop.scenario.json</c> over a live host,
+    ///         and a fault through a pair by <c>input-fault.scenario.json</c>; this suite owns the in-process half — the message each operation sends and the event each delivery raises.
     ///     </para>
     /// </summary>
     [TestClass]

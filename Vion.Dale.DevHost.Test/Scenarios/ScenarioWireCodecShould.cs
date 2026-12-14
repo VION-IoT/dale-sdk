@@ -12,8 +12,12 @@ namespace Vion.Dale.DevHost.Test
 {
     /// <summary>
     ///     The codec behind a handler's declared wire structs: the exact closed contract message a drive
-    ///     builds, the scalar unwrap a single-field struct round-trips through, and the addressable leaves a
+    ///     builds, the scalar unwrap a single-parameter struct round-trips through, and the addressable leaves a
     ///     <c>serviceProviderExpect</c> field selector may name.
+    ///     <para>
+    ///         Cross-tier: the SmokeHost's <c>input-fault.scenario.json</c> carries a member beside the scalar through
+    ///         a live pair; this suite owns the encoding itself.
+    ///     </para>
     /// </summary>
     [TestClass]
     public class ScenarioWireCodecShould

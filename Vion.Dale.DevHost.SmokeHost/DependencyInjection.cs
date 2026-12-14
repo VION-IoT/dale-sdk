@@ -13,6 +13,8 @@ namespace Vion.Dale.DevHost.SmokeHost
             serviceCollection.AddTransient<IoBlock>();
             serviceCollection.AddTransient<DeviceSimBlock>();
             serviceCollection.AddTransient<IdealIoBlock>();
+            serviceCollection.AddTransient<BoilerBlock>();
+            serviceCollection.AddTransient<TemperatureSensorSimBlock>();
             serviceCollection.AddTransient<GridBlock>();
             serviceCollection.AddTransient<PlantBlock>();
             serviceCollection.AddTransient<SignalSourceBlock>();
