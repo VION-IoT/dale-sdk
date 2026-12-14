@@ -935,7 +935,7 @@ export const WiringSection = {
                 <span class="item-spacer"></span>
                 <input v-if="c.short === 'DI'" class="toggle" type="checkbox" :checked="!!halValue(c)" @change="onDi(c, $event)">
                 <input v-else-if="c.numberInput" type="number" step="0.1" :value="contractNumber(halValue(c))"
-                       @keydown.enter="onAi(c, $event); $event.target.blur()" @blur="onAi(c, $event)">
+                       @keydown.enter="onAi(c, $event); $event.target.blur()" @change="onAi(c, $event)">
                 <span v-else-if="c.short === 'DO' || c.short === 'AO'" class="value-chip">{{ fmt(halValue(c) ?? (c.short === 'DO' ? false : 0)) }}</span>
                 <span v-else class="scenario-only" :title="c.type + ' — drive/assert from a scenario (serviceProviderSet / serviceProviderExpect)'">scenario-driven</span>
             </div>
