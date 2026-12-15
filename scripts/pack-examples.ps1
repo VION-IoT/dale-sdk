@@ -17,7 +17,8 @@ $projects = @(
     "examples\Vion.Examples.Http\Vion.Examples.Http\Vion.Examples.Http.csproj",
     "examples\Vion.Examples.RichTypes\Vion.Examples.RichTypes\Vion.Examples.RichTypes.csproj",
     "examples\Vion.Examples.Emission\Vion.Examples.Emission\Vion.Examples.Emission.csproj",
-    "examples\Vion.Examples.Gating\Vion.Examples.Gating\Vion.Examples.Gating.csproj"
+    "examples\Vion.Examples.Gating\Vion.Examples.Gating\Vion.Examples.Gating.csproj",
+    "examples\Vion.Examples.Temperature\Vion.Examples.Temperature\Vion.Examples.Temperature.csproj"
 )
 
 # Resolve output directory to absolute path

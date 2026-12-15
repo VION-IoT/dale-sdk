@@ -1,0 +1,26 @@
+{
+  "$schema": "./.dale/topology.schema.json",
+  "id": "default",
+  "logicBlockInstances": [
+    {
+      "typeFullName": "Vion.Examples.Temperature.LogicBlocks.Thermostat",
+      "name": "Thermostat"
+    }
+  ],
+  "contractMappings": [
+    {
+      "logicBlockName": "Thermostat",
+      "contractIdentifier": "TemperatureInput",
+      "mappedServiceProviderIdentifier": "sp_lb_0",
+      "mappedServiceIdentifier": "svc_lb_0",
+      "mappedContractIdentifier": "TemperatureInput"
+    },
+    {
+      "logicBlockName": "Thermostat",
+      "contractIdentifier": "HeaterOutput",
+      "mappedServiceProviderIdentifier": "sp_lb_0",
+      "mappedServiceIdentifier": "svc_lb_0",
+      "mappedContractIdentifier": "HeaterOutput"
+    }
+  ]
+}

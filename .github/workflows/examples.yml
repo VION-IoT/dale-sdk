@@ -43,6 +43,7 @@ jobs:
           - Vion.Examples.Emission
           - Vion.Examples.Gating
           - Vion.Examples.MBus
+          - Vion.Examples.Temperature
     steps:
       - uses: actions/checkout@v4
 
