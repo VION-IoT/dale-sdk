@@ -52,7 +52,8 @@ $exampleMainProjectsWithVersion = @(
     "examples\Vion.Examples.RichTypes\Vion.Examples.RichTypes\Vion.Examples.RichTypes.csproj",
     "examples\Vion.Examples.Emission\Vion.Examples.Emission\Vion.Examples.Emission.csproj",
     "examples\Vion.Examples.Gating\Vion.Examples.Gating\Vion.Examples.Gating.csproj",
-    "examples\Vion.Examples.MBus\Vion.Examples.MBus\Vion.Examples.MBus.csproj"
+    "examples\Vion.Examples.MBus\Vion.Examples.MBus\Vion.Examples.MBus.csproj",
+    "examples\Vion.Examples.Temperature\Vion.Examples.Temperature\Vion.Examples.Temperature.csproj"
 )
 
 # Example projects that reference Vion.Dale.* packages.
@@ -195,6 +196,19 @@ $exampleProjects = @(
     @{
         Path              = "examples\Vion.Examples.Gating\Vion.Examples.Gating.Test\Vion.Examples.Gating.Test.csproj"
         PackageReferences = @("Vion.Dale.Sdk.TestKit", "Vion.Dale.Sdk.DigitalIo.TestKit")
+    },
+    # Temperature example (a thermostat reading a temperature input and the fault beside it)
+    @{
+        Path              = "examples\Vion.Examples.Temperature\Vion.Examples.Temperature\Vion.Examples.Temperature.csproj"
+        PackageReferences = @("Vion.Dale.Sdk", "Vion.Dale.Sdk.DigitalIo", "Vion.Dale.Sdk.TemperatureIo")
+    },
+    @{
+        Path              = "examples\Vion.Examples.Temperature\Vion.Examples.Temperature.DevHost\Vion.Examples.Temperature.DevHost.csproj"
+        PackageReferences = @("Vion.Dale.DevHost.Web")
+    },
+    @{
+        Path              = "examples\Vion.Examples.Temperature\Vion.Examples.Temperature.Test\Vion.Examples.Temperature.Test.csproj"
+        PackageReferences = @("Vion.Dale.Sdk.TestKit", "Vion.Dale.Sdk.DigitalIo.TestKit", "Vion.Dale.Sdk.TemperatureIo.TestKit")
     },
     # MBus example (no DevHost project)
     @{
