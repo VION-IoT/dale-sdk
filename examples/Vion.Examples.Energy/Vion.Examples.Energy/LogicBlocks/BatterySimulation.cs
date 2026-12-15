@@ -125,7 +125,7 @@ namespace Vion.Examples.Energy.LogicBlocks
                 CurrentMaximumActivePowerDischarging = StateOfCharge == 0.0 ? 0.0 : MaximumActivePowerDischarging;
                 CurrentMaximumActivePowerCharging = StateOfCharge == 100.0 ? 0.0 : MaximumActivePowerCharging;
 
-                StateOfChargeOutput.Set(StateOfCharge);
+                StateOfChargeOutput.Set(StateOfCharge / 100); // An analog output takes a share of its range, 0 to 1.
                 BatteryChargingOutput.Set(ActivePowerCharging > 0);
                 BatteryDischargingOutput.Set(ActivePowerDischarging > 0);
             }
