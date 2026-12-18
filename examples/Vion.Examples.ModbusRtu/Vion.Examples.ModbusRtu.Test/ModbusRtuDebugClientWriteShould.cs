@@ -151,6 +151,46 @@ namespace Vion.Examples.ModbusRtu.Test
             Assert.Empty(Sut.LastWriteInfo);
         }
 
+        [Theory]
+        [InlineData(WriteFunction.MultipleRegisters, 65535, "1", RegisterFieldType.UInt32)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "1, 2, 3", RegisterFieldType.UInt16)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "ABCDE", RegisterFieldType.String)]
+        [InlineData(WriteFunction.MultipleCoils, 65535, "true, false", RegisterFieldType.None)]
+        public void RefuseAWritePastTheLastAddressWithoutSendingIt(WriteFunction function, int address, string value, RegisterFieldType fieldType)
+        {
+            // Arrange
+            Sut.WriteFieldType = fieldType;
+            var ctx = ArrangeWrite(function, address, value);
+
+            // Act
+            Sut.WriteOnce = true;
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.Equal("Write address plus the number of registers or coils written exceeds the Modbus address space.", Sut.LastWriteError);
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Never());
+        }
+
+        [Theory]
+        [InlineData(WriteFunction.MultipleRegisters, 65535, "1", RegisterFieldType.UInt16)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "1", RegisterFieldType.UInt32)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "ABCD", RegisterFieldType.String)]
+        [InlineData(WriteFunction.MultipleCoils, 65534, "true, false", RegisterFieldType.None)]
+        public void SendAWriteThatEndsOnTheLastAddress(WriteFunction function, int address, string value, RegisterFieldType fieldType)
+        {
+            // Arrange
+            Sut.WriteFieldType = fieldType;
+            var ctx = ArrangeWrite(function, address, value);
+
+            // Act
+            Sut.WriteOnce = true;
+            ctx.FlushPendingActions();
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, (ushort)address);
+            Assert.Empty(Sut.LastWriteError);
+        }
+
         [Fact]
         public void RefuseMoreRegistersThanOneRequestCarries()
         {

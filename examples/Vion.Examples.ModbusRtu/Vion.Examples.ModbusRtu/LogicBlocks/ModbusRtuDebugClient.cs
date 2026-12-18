@@ -477,9 +477,11 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
                         break;
                     case WriteFunction.MultipleCoils:
+                        var coils = SplitValues(WriteValue).Select(ParseBool).ToArray();
+                        EnsureWithinAddressSpace(address, coils.Length);
                         Modbus.WriteMultipleCoils(UnitId,
                                                   address,
-                                                  SplitValues(WriteValue).Select(ParseBool).ToArray(),
+                                                  coils,
                                                   this,
                                                   OnSuccess,
                                                   OnError);
@@ -504,6 +506,16 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
             catch (InvalidOperationException ex)
             {
                 LastWriteError = ex.Message;
+            }
+        }
+
+        // The SDK's validator checks a write's quantity but not where its range ends, so a write running past
+        // the last address is refused here before sending, the way a read is.
+        private static void EnsureWithinAddressSpace(int address, int count)
+        {
+            if (address + count > ushort.MaxValue + 1)
+            {
+                throw new InvalidOperationException("Write address plus the number of registers or coils written exceeds the Modbus address space.");
             }
         }
 
@@ -537,6 +549,8 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
         {
             if (WriteFieldType == RegisterFieldType.String)
             {
+                // Encoded here only to count the registers; the SDK encodes the text again for the request.
+                EnsureWithinAddressSpace(address, (_converter.ConvertStringToBytes(WriteValue, WriteTextEncoding).Length + 1) / 2);
                 Modbus.WriteMultipleHoldingRegistersAsString(UnitId,
                                                              address,
                                                              WriteValue,
@@ -560,6 +574,8 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
             {
                 throw new InvalidOperationException($"A single FC16 request carries at most {MaxRegistersPerWrite} registers.");
             }
+
+            EnsureWithinAddressSpace(address, parts.Count * registersPerValue);
 
             switch (WriteFieldType)
             {
