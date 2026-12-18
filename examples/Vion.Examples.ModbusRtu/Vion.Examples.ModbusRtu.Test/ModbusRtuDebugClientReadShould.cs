@@ -47,41 +47,6 @@ namespace Vion.Examples.ModbusRtu.Test
             return Sut.CreateTestContext().Build();
         }
 
-        [Fact]
-        public void ReportAResponseShorterThanRequestedAsAReadError()
-        {
-            // Arrange
-            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 3, RegisterFieldType.None);
-
-            // Act
-            Sut.ReadOnce = true;
-            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01, 0x00, 0x02 });
-            ctx.FlushPendingActions();
-
-            // Assert
-            Assert.Equal("The provider reported Success but returned 4 bytes; a quantity of 3 needs 6, so the rows were not updated.", Sut.LastReadError);
-            Assert.Empty(Sut.Registers);
-        }
-
-        [Fact]
-        public void ReportAResponseLongerThanRequestedAsAReadError()
-        {
-            // Arrange — a good read first, so rows left untouched are told apart from rows never filled
-            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
-            Sut.ReadOnce = true;
-            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x2A });
-            ctx.FlushPendingActions();
-
-            // Act
-            Sut.ReadOnce = true;
-            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01, 0x00, 0x02 });
-            ctx.FlushPendingActions();
-
-            // Assert
-            Assert.Equal("The provider reported Success but returned 4 bytes; a quantity of 1 needs 2, so the rows were not updated.", Sut.LastReadError);
-            Assert.Equal(42, Assert.Single(Sut.Registers).Unsigned);
-        }
-
         [Theory]
         [InlineData(ReadFunction.HoldingRegisters, 126, 125)]
         [InlineData(ReadFunction.InputRegisters, 200, 125)]
@@ -316,60 +281,12 @@ namespace Vion.Examples.ModbusRtu.Test
         }
 
         [Fact]
-        public void ReadDiscreteInputsAsBits()
-        {
-            // Arrange
-            var ctx = ArrangeRead(ReadFunction.DiscreteInputs, 5, 1, RegisterFieldType.None);
-
-            // Act
-            Sut.ReadOnce = true;
-            Sut.Modbus.SimulateReadResponse(ctx, ModbusResponseBuilder.FromBools(true), 5);
-            ctx.FlushPendingActions();
-
-            // Assert
-            Assert.True(Sut.Bits[0].Value);
-            Assert.StartsWith("FC2 @ 5 x 1 — Success,", Sut.LastReadInfo);
-        }
-
-        [Fact]
-        public void RefuseASecondReadWhileOneIsPending()
-        {
-            // Arrange — both presses come before any answer: a simulated response answers the latest request
-            // without consuming it, so press–answer–press would pass without a guard
-            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
-            Sut.ReadOnce = true;
-
-            // Act
-            Sut.ReadOnce = true;
-
-            // Assert
-            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Once());
-            Assert.Equal("A read is already pending; its answer will replace these results.", Sut.LastReadError);
-        }
-
-        [Fact]
         public void ReadAgainOnceTheAnswerArrived()
         {
             // Arrange
             var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
             Sut.ReadOnce = true;
             Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01 });
-            ctx.FlushPendingActions();
-
-            // Act
-            Sut.ReadOnce = true;
-
-            // Assert
-            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Exactly(2));
-        }
-
-        [Fact]
-        public void ReadAgainOnceTheReadFailed()
-        {
-            // Arrange
-            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
-            Sut.ReadOnce = true;
-            Sut.Modbus.SimulateReadError(ctx, new OperationTimeoutException());
             ctx.FlushPendingActions();
 
             // Act
@@ -413,22 +330,35 @@ namespace Vion.Examples.ModbusRtu.Test
         }
 
         [Fact]
-        public void RefuseAReadWhileTheBindingIsDisabledWithoutGettingStuck()
+        public void ReadAgainOnceTheReadFailed()
         {
-            // Arrange — a disabled binding drops a request without calling either callback
+            // Arrange
             var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
-            ctx.FlushPendingActions();
-            Sut.Modbus.IsEnabled = false;
             Sut.ReadOnce = true;
-            var whileDisabled = Sut.LastReadError;
-            Sut.Modbus.IsEnabled = true;
+            Sut.Modbus.SimulateReadError(ctx, new OperationTimeoutException());
+            ctx.FlushPendingActions();
 
             // Act
             Sut.ReadOnce = true;
 
             // Assert
-            Assert.Equal("The Modbus binding is disabled, so nothing was sent.", whileDisabled);
-            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Once());
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void ReadDiscreteInputsAsBits()
+        {
+            // Arrange
+            var ctx = ArrangeRead(ReadFunction.DiscreteInputs, 5, 1, RegisterFieldType.None);
+
+            // Act
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, ModbusResponseBuilder.FromBools(true), 5);
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.True(Sut.Bits[0].Value);
+            Assert.StartsWith("FC2 @ 5 x 1 — Success,", Sut.LastReadInfo);
         }
 
         [Fact]
@@ -450,6 +380,41 @@ namespace Vion.Examples.ModbusRtu.Test
             Assert.Equal(new[] { 0x1234, -2 }, Sut.Registers.Select(row => row.Signed));
             Assert.Empty(Sut.Bits);
             Assert.StartsWith("FC3 @ 100 x 2 — Success,", Sut.LastReadInfo);
+        }
+
+        [Fact]
+        public void RefuseAReadWhileTheBindingIsDisabledWithoutGettingStuck()
+        {
+            // Arrange — a disabled binding drops a request without calling either callback
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            ctx.FlushPendingActions();
+            Sut.Modbus.IsEnabled = false;
+            Sut.ReadOnce = true;
+            var whileDisabled = Sut.LastReadError;
+            Sut.Modbus.IsEnabled = true;
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            Assert.Equal("The Modbus binding is disabled, so nothing was sent.", whileDisabled);
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
+        public void RefuseASecondReadWhileOneIsPending()
+        {
+            // Arrange — both presses come before any answer: a simulated response answers the latest request
+            // without consuming it, so press–answer–press would pass without a guard
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            Sut.ReadOnce = true;
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Once());
+            Assert.Equal("A read is already pending; its answer will replace these results.", Sut.LastReadError);
         }
 
         [Fact]
@@ -538,6 +503,41 @@ namespace Vion.Examples.ModbusRtu.Test
 
             // Assert
             Assert.StartsWith("Dropped:", Sut.LastReadError);
+        }
+
+        [Fact]
+        public void ReportAResponseLongerThanRequestedAsAReadError()
+        {
+            // Arrange — a good read first, so rows left untouched are told apart from rows never filled
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x2A });
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01, 0x00, 0x02 });
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.Equal("The provider reported Success but returned 4 bytes; a quantity of 1 needs 2, so the rows were not updated.", Sut.LastReadError);
+            Assert.Equal(42, Assert.Single(Sut.Registers).Unsigned);
+        }
+
+        [Fact]
+        public void ReportAResponseShorterThanRequestedAsAReadError()
+        {
+            // Arrange
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 3, RegisterFieldType.None);
+
+            // Act
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01, 0x00, 0x02 });
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.Equal("The provider reported Success but returned 4 bytes; a quantity of 3 needs 6, so the rows were not updated.", Sut.LastReadError);
+            Assert.Empty(Sut.Registers);
         }
 
         [Fact]

@@ -83,6 +83,46 @@ namespace Vion.Examples.ModbusRtu.Test
             ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Never());
         }
 
+        [Theory]
+        [InlineData(WriteFunction.MultipleRegisters, 65535, "1", RegisterFieldType.UInt32)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "1, 2, 3", RegisterFieldType.UInt16)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "ABCDE", RegisterFieldType.String)]
+        [InlineData(WriteFunction.MultipleCoils, 65535, "true, false", RegisterFieldType.None)]
+        public void RefuseAWritePastTheLastAddressWithoutSendingIt(WriteFunction function, int address, string value, RegisterFieldType fieldType)
+        {
+            // Arrange
+            Sut.WriteFieldType = fieldType;
+            var ctx = ArrangeWrite(function, address, value);
+
+            // Act
+            Sut.WriteOnce = true;
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.Equal("Write address plus the number of registers or coils written exceeds the Modbus address space.", Sut.LastWriteError);
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Never());
+        }
+
+        [Theory]
+        [InlineData(WriteFunction.MultipleRegisters, 65535, "1", RegisterFieldType.UInt16)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "1", RegisterFieldType.UInt32)]
+        [InlineData(WriteFunction.MultipleRegisters, 65534, "ABCD", RegisterFieldType.String)]
+        [InlineData(WriteFunction.MultipleCoils, 65534, "true, false", RegisterFieldType.None)]
+        public void SendAWriteThatEndsOnTheLastAddress(WriteFunction function, int address, string value, RegisterFieldType fieldType)
+        {
+            // Arrange
+            Sut.WriteFieldType = fieldType;
+            var ctx = ArrangeWrite(function, address, value);
+
+            // Act
+            Sut.WriteOnce = true;
+            ctx.FlushPendingActions();
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, (ushort)address);
+            Assert.Empty(Sut.LastWriteError);
+        }
+
         [Fact]
         public void ClearTheErrorOnceAWriteSucceeds()
         {
@@ -152,46 +192,6 @@ namespace Vion.Examples.ModbusRtu.Test
             Assert.Empty(Sut.LastWriteInfo);
         }
 
-        [Theory]
-        [InlineData(WriteFunction.MultipleRegisters, 65535, "1", RegisterFieldType.UInt32)]
-        [InlineData(WriteFunction.MultipleRegisters, 65534, "1, 2, 3", RegisterFieldType.UInt16)]
-        [InlineData(WriteFunction.MultipleRegisters, 65534, "ABCDE", RegisterFieldType.String)]
-        [InlineData(WriteFunction.MultipleCoils, 65535, "true, false", RegisterFieldType.None)]
-        public void RefuseAWritePastTheLastAddressWithoutSendingIt(WriteFunction function, int address, string value, RegisterFieldType fieldType)
-        {
-            // Arrange
-            Sut.WriteFieldType = fieldType;
-            var ctx = ArrangeWrite(function, address, value);
-
-            // Act
-            Sut.WriteOnce = true;
-            ctx.FlushPendingActions();
-
-            // Assert
-            Assert.Equal("Write address plus the number of registers or coils written exceeds the Modbus address space.", Sut.LastWriteError);
-            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Never());
-        }
-
-        [Theory]
-        [InlineData(WriteFunction.MultipleRegisters, 65535, "1", RegisterFieldType.UInt16)]
-        [InlineData(WriteFunction.MultipleRegisters, 65534, "1", RegisterFieldType.UInt32)]
-        [InlineData(WriteFunction.MultipleRegisters, 65534, "ABCD", RegisterFieldType.String)]
-        [InlineData(WriteFunction.MultipleCoils, 65534, "true, false", RegisterFieldType.None)]
-        public void SendAWriteThatEndsOnTheLastAddress(WriteFunction function, int address, string value, RegisterFieldType fieldType)
-        {
-            // Arrange
-            Sut.WriteFieldType = fieldType;
-            var ctx = ArrangeWrite(function, address, value);
-
-            // Act
-            Sut.WriteOnce = true;
-            ctx.FlushPendingActions();
-
-            // Assert
-            ctx.VerifyModbusWriteSent(Sut.Modbus, (ushort)address);
-            Assert.Empty(Sut.LastWriteError);
-        }
-
         [Fact]
         public void RefuseASecondWriteWhileOneIsPending()
         {
@@ -206,70 +206,6 @@ namespace Vion.Examples.ModbusRtu.Test
             // Assert
             ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
             Assert.Equal("A write is already pending; press again once its outcome is shown.", Sut.LastWriteError);
-        }
-
-        [Fact]
-        public void WriteAgainOnceTheOutcomeArrived()
-        {
-            // Arrange
-            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
-            Sut.WriteOnce = true;
-            Sut.Modbus.SimulateWriteResponse(ctx, 5);
-            ctx.FlushPendingActions();
-
-            // Act
-            Sut.WriteOnce = true;
-
-            // Assert
-            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Exactly(2));
-        }
-
-        [Fact]
-        public void WriteAgainOnceTheWriteFailed()
-        {
-            // Arrange
-            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
-            Sut.WriteOnce = true;
-            Sut.Modbus.SimulateWriteError(ctx, new OperationTimeoutException(), 5);
-            ctx.FlushPendingActions();
-
-            // Act
-            Sut.WriteOnce = true;
-
-            // Assert
-            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Exactly(2));
-        }
-
-        [Fact]
-        public void WriteAgainOnceAValueWasRefused()
-        {
-            // Arrange
-            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "not a number");
-            Sut.WriteOnce = true;
-            Sut.WriteValue = "1";
-
-            // Act
-            Sut.WriteOnce = true;
-
-            // Assert
-            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
-        }
-
-        [Fact]
-        public void WriteAgainOnceTheClientRefusedTheRequest()
-        {
-            // Arrange — the client refuses a unit id above 255 and answers through the dispatcher
-            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
-            Sut.UnitId = 300;
-            Sut.WriteOnce = true;
-            ctx.FlushPendingActions();
-            Sut.UnitId = 1;
-
-            // Act
-            Sut.WriteOnce = true;
-
-            // Assert
-            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
         }
 
         [Fact]
@@ -370,6 +306,70 @@ namespace Vion.Examples.ModbusRtu.Test
             ctx.VerifyModbusWriteSent(Sut.Modbus, 10);
             Assert.StartsWith("FC6 @ 10 — Success,", Sut.LastWriteInfo);
             Assert.Empty(Sut.LastWriteError);
+        }
+
+        [Fact]
+        public void WriteAgainOnceAValueWasRefused()
+        {
+            // Arrange
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "not a number");
+            Sut.WriteOnce = true;
+            Sut.WriteValue = "1";
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheClientRefusedTheRequest()
+        {
+            // Arrange — the client refuses a unit id above 255 and answers through the dispatcher
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            Sut.UnitId = 300;
+            Sut.WriteOnce = true;
+            ctx.FlushPendingActions();
+            Sut.UnitId = 1;
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheOutcomeArrived()
+        {
+            // Arrange
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            Sut.WriteOnce = true;
+            Sut.Modbus.SimulateWriteResponse(ctx, 5);
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheWriteFailed()
+        {
+            // Arrange
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            Sut.WriteOnce = true;
+            Sut.Modbus.SimulateWriteError(ctx, new OperationTimeoutException(), 5);
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Exactly(2));
         }
 
         [Fact]
