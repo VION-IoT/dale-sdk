@@ -9,6 +9,10 @@
     {
       "typeFullName": "Vion.Examples.ModbusRtu.LogicBlocks.ModbusThroughputTest",
       "name": "Durchsatztest"
+    },
+    {
+      "typeFullName": "Vion.Examples.ModbusRtu.LogicBlocks.ModbusRtuDebugClient",
+      "name": "Debug Client"
     }
   ],
   "interfaceMappings": [],
@@ -25,6 +29,13 @@
       "contractIdentifier": "Modbus",
       "mappedServiceProviderIdentifier": "sp_lb_1",
       "mappedServiceIdentifier": "svc_lb_1",
+      "mappedContractIdentifier": "Modbus"
+    },
+    {
+      "logicBlockName": "Debug Client",
+      "contractIdentifier": "Modbus",
+      "mappedServiceProviderIdentifier": "sp_lb_2",
+      "mappedServiceIdentifier": "svc_lb_2",
       "mappedContractIdentifier": "Modbus"
     }
   ]

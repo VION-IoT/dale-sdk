@@ -17,7 +17,7 @@ A Vion IoT Library template for creating LogicBlocks.
    - Register them in `DependencyInjection.cs`
    - Configure them in `Vion.Examples.ModbusRtu.DevHost/Program.cs`
 
-## What the two blocks show
+## What the three blocks show
 
 - `Em122ElectricityMeter` — a real device (Weidmüller EM122-RTU-2P): batch reads of contiguous float
   registers, individual reads at scattered addresses, holding-register and raw writes, and error
@@ -28,6 +28,18 @@ A Vion IoT Library template for creating LogicBlocks.
   receipt's `RoundTrip`, i.e. the time on the wire with the wait in the shared RTU queue excluded;
   dividing the test duration by the completion count, the only thing possible before receipts, measured
   the queue instead and under-reported the bus.
+- `ModbusRtuDebugClient` — the block to bind to a Modbus RTU contract when you are writing the
+  *provider* side (a service provider for the `ModbusRtu` contract) or working out what a device speaks,
+  and need to read and write by hand. Pick a function, address and quantity, press **Read now**, and the
+  **Registers** table shows each register as raw hex, as unsigned and signed 16-bit, and decoded under the
+  field type, byte order and word order you choose; coils and discrete inputs come back in **Bits**. The
+  **Write** group sends FC5, FC6, FC15 and FC16. Every read and write ends in **Last read** / **Last
+  write** with its outcome and wire time, or in **Last read error** / **Last write error** led by the
+  outcome — `DeviceError` with the exception code and its hex value, `Timeout`, `Dropped`. There is
+  deliberately no polling: all RTU bindings share one request queue and one serial line, so a request
+  goes out only when you press a button. The sibling
+  [`ModbusTcpDebugClient`](../Vion.Examples.ModbusTcp/README.md) is the TCP counterpart, with polling,
+  watch slots and connection diagnostics.
 
 ## Testing
 
