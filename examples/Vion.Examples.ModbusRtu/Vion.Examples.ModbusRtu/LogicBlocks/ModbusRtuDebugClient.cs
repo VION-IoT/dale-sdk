@@ -438,12 +438,13 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
         private void ExecuteWrite()
         {
+            var function = WriteFunction;
             var address = (ushort)WriteAddress;
 
             void OnSuccess(ModbusReceipt receipt)
             {
                 LastWriteError = string.Empty;
-                LastWriteInfo = $"{WriteFunctionCode(WriteFunction)} @ {address} — {receipt.Outcome}, {receipt.RoundTrip.TotalMilliseconds:F1} ms";
+                LastWriteInfo = $"{WriteFunctionCode(function)} @ {address} — {receipt.Outcome}, {receipt.RoundTrip.TotalMilliseconds:F1} ms";
             }
 
             void OnError(Exception ex, ModbusReceipt receipt)
@@ -484,9 +485,10 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
                         break;
                 }
             }
-            catch (FormatException ex)
+            catch (Exception ex) when (ex is FormatException or OverflowException)
             {
-                // Parsing happens before anything is sent, so a malformed value never reaches the device.
+                // Parsing happens before anything is sent, so a malformed value never reaches the device. A
+                // number too large for its field type throws OverflowException, not FormatException.
                 LastWriteError = ex.Message;
             }
             catch (InvalidOperationException ex)
@@ -732,7 +734,16 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
             if (trimmed.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
             {
-                return int.Parse(trimmed.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                // Parsed wide and range-checked like the decimal form below: an int parse alone would let
+                // 0x12345 through, and the (ushort) cast at the call would write 0x2345 and report success.
+                var hex = long.Parse(trimmed.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+
+                if (hex is < 0 or > ushort.MaxValue)
+                {
+                    throw new FormatException($"0x{hex:X} does not fit in a 16-bit register (0x0..0xFFFF).");
+                }
+
+                return (int)hex;
             }
 
             var parsed = int.Parse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture);

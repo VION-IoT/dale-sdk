@@ -57,10 +57,15 @@ namespace Vion.Examples.ModbusRtu.Test
         [Theory]
         [InlineData(WriteFunction.SingleRegister, "not a number", RegisterFieldType.None)]
         [InlineData(WriteFunction.SingleRegister, "70000", RegisterFieldType.None)]
+        [InlineData(WriteFunction.SingleRegister, "0x12345", RegisterFieldType.None)]
+        [InlineData(WriteFunction.SingleRegister, "0x80000000", RegisterFieldType.None)]
+        [InlineData(WriteFunction.SingleRegister, "99999999999", RegisterFieldType.None)]
         [InlineData(WriteFunction.SingleCoil, "maybe", RegisterFieldType.None)]
         [InlineData(WriteFunction.MultipleCoils, "true, 2", RegisterFieldType.None)]
         [InlineData(WriteFunction.MultipleCoils, " , ", RegisterFieldType.None)]
         [InlineData(WriteFunction.MultipleRegisters, "1, x", RegisterFieldType.UInt16)]
+        [InlineData(WriteFunction.MultipleRegisters, "70000", RegisterFieldType.UInt16)]
+        [InlineData(WriteFunction.MultipleRegisters, "-1", RegisterFieldType.UInt32)]
         [InlineData(WriteFunction.MultipleRegisters, "1", RegisterFieldType.None)]
         public void RefuseAValueThatDoesNotParseWithoutSendingIt(WriteFunction function, string value, RegisterFieldType fieldType)
         {
@@ -110,6 +115,22 @@ namespace Vion.Examples.ModbusRtu.Test
             // Assert
             Assert.Empty(Sut.LastReadError);
             Assert.Empty(Sut.LastReadInfo);
+        }
+
+        [Fact]
+        public void LabelTheWriteWithTheFunctionItWasSentWith()
+        {
+            // Arrange
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 80, "1");
+            Sut.WriteOnce = true;
+
+            // Act
+            Sut.WriteFunction = WriteFunction.MultipleRegisters;
+            Sut.Modbus.SimulateWriteResponse(ctx, 80);
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.StartsWith("FC6 @ 80 — Success,", Sut.LastWriteInfo);
         }
 
         [Fact]
