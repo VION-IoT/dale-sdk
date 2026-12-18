@@ -47,6 +47,41 @@ namespace Vion.Examples.ModbusRtu.Test
             return Sut.CreateTestContext().Build();
         }
 
+        [Fact]
+        public void ReportAResponseShorterThanRequestedAsAReadError()
+        {
+            // Arrange
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 3, RegisterFieldType.None);
+
+            // Act
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01, 0x00, 0x02 });
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.Equal("The provider reported Success but returned 4 bytes; a quantity of 3 needs 6, so the rows were not updated.", Sut.LastReadError);
+            Assert.Empty(Sut.Registers);
+        }
+
+        [Fact]
+        public void ReportAResponseLongerThanRequestedAsAReadError()
+        {
+            // Arrange — a good read first, so rows left untouched are told apart from rows never filled
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x2A });
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01, 0x00, 0x02 });
+            ctx.FlushPendingActions();
+
+            // Assert
+            Assert.Equal("The provider reported Success but returned 4 bytes; a quantity of 1 needs 2, so the rows were not updated.", Sut.LastReadError);
+            Assert.Equal(42, Assert.Single(Sut.Registers).Unsigned);
+        }
+
         [Theory]
         [InlineData(ReadFunction.HoldingRegisters, 126, 125)]
         [InlineData(ReadFunction.InputRegisters, 200, 125)]

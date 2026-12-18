@@ -276,6 +276,16 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
             void OnRegisters(byte[] bytes, ModbusReceipt receipt)
             {
+                // A raw read is handed over as the provider sent it, and the receipt classifies the exchange, not
+                // the payload — so a provider that answers with the wrong length still arrives as a success.
+                if (bytes.Length != quantity * 2)
+                {
+                    LastReadError = $"The provider reported {receipt.Outcome} but returned {bytes.Length} bytes; a quantity of {quantity} needs " +
+                                    $"{quantity * 2}, so the rows were not updated.";
+
+                    return;
+                }
+
                 try
                 {
                     Registers = BuildRegisterRows(bytes, address, quantity);
