@@ -325,26 +325,6 @@ namespace Vion.Examples.ModbusRtu.Test
         }
 
         [Fact]
-        public void WriteAgainOnceTheTextCouldNotBeEncoded()
-        {
-            // Arrange — an encoding outside the enum is refused by the converter the block calls itself, not by
-            // the client, so no callback follows it
-            Sut.WriteFieldType = RegisterFieldType.String;
-            Sut.WriteTextEncoding = (TextEncoding)99;
-            var ctx = ArrangeWrite(WriteFunction.MultipleRegisters, 5, "AB");
-            Sut.WriteOnce = true;
-            var refusal = Sut.LastWriteError;
-            Sut.WriteTextEncoding = TextEncoding.Ascii;
-
-            // Act
-            Sut.WriteOnce = true;
-
-            // Assert
-            Assert.NotEmpty(refusal);
-            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
-        }
-
-        [Fact]
         public void WriteAgainOnceTheClientRefusedTheRequest()
         {
             // Arrange — the client refuses a unit id above 255 and answers through the dispatcher
@@ -375,6 +355,26 @@ namespace Vion.Examples.ModbusRtu.Test
 
             // Assert
             ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheTextCouldNotBeEncoded()
+        {
+            // Arrange — an encoding outside the enum is refused by the converter the block calls itself, not by
+            // the client, so no callback follows it
+            Sut.WriteFieldType = RegisterFieldType.String;
+            Sut.WriteTextEncoding = (TextEncoding)99;
+            var ctx = ArrangeWrite(WriteFunction.MultipleRegisters, 5, "AB");
+            Sut.WriteOnce = true;
+            var refusal = Sut.LastWriteError;
+            Sut.WriteTextEncoding = TextEncoding.Ascii;
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            Assert.NotEmpty(refusal);
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
         }
 
         [Fact]
