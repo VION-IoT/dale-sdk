@@ -46,8 +46,9 @@ namespace Vion.Examples.ModbusRtu.Test
             // Arrange
             var ctx = ArrangeWrite(WriteFunction.SingleRegister, 3, value);
 
-            // Act
+            // Act — flushed, because a refusal by the client arrives through the dispatcher, not inline
             Sut.WriteOnce = true;
+            ctx.FlushPendingActions();
 
             // Assert
             ctx.VerifyModbusWriteSent(Sut.Modbus, 3);

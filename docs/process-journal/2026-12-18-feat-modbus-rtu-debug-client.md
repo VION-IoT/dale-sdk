@@ -5,3 +5,5 @@
 2026-12-18 · review · ModbusRtuDebugClient · Read now / Write now queued a further request on the shared RTU handler queue while one was pending; asked for a pending guard that clears on every completing path and never sticks on a disabled binding.
 
 2026-12-18 · review · ModbusRtuDebugClient · Comments and the README claimed one serial line where the contract promises one handler queue and one pending-request limit, and the README said every error leads with an outcome; asked to word both as the contract and the code are.
+
+2026-12-18 · review · ModbusRtuDebugClientWriteShould · A test asserted an empty write error without flushing, so a refusal delivered through the dispatcher could not fail it; asked to flush first.
