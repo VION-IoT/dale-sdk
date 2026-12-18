@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Moq;
+using Vion.Dale.Sdk.Modbus.Core.Conversion;
 using Vion.Dale.Sdk.Modbus.Core.Exceptions;
 using Vion.Dale.Sdk.Modbus.Rtu;
 using Vion.Dale.Sdk.Modbus.Rtu.TestKit;
@@ -320,6 +321,26 @@ namespace Vion.Examples.ModbusRtu.Test
             Sut.WriteOnce = true;
 
             // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheTextCouldNotBeEncoded()
+        {
+            // Arrange — an encoding outside the enum is refused by the converter the block calls itself, not by
+            // the client, so no callback follows it
+            Sut.WriteFieldType = RegisterFieldType.String;
+            Sut.WriteTextEncoding = (TextEncoding)99;
+            var ctx = ArrangeWrite(WriteFunction.MultipleRegisters, 5, "AB");
+            Sut.WriteOnce = true;
+            var refusal = Sut.LastWriteError;
+            Sut.WriteTextEncoding = TextEncoding.Ascii;
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            Assert.NotEmpty(refusal);
             ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
         }
 

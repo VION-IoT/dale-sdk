@@ -513,7 +513,8 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
             }
 
             // Set before the call, not after: a request the SDK refuses still answers through the dispatcher, so
-            // the guard is cleared by the callback either way.
+            // its callback clears the guard. Anything this block throws before the SDK takes the request has no
+            // callback coming, so the catch below clears it.
             _writePending = true;
 
             try
@@ -550,15 +551,12 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
                         break;
                 }
             }
-            catch (Exception ex) when (ex is FormatException or OverflowException)
+            catch (Exception ex)
             {
-                // Parsing happens before anything is sent, so a malformed value never reaches the device. A
-                // number too large for its field type throws OverflowException, not FormatException.
-                _writePending = false;
-                LastWriteError = ex.Message;
-            }
-            catch (InvalidOperationException ex)
-            {
+                // Parsing, encoding and the range checks happen before anything is sent, so a value they refuse
+                // never reaches the device. Every exception is caught, not only the parse ones: an escaped one
+                // would show nothing and leave the guard set for good. A number too large for its field type,
+                // for one, throws OverflowException, not FormatException.
                 _writePending = false;
                 LastWriteError = ex.Message;
             }
