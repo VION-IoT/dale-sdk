@@ -10,6 +10,7 @@ namespace Vion.Examples.ModbusRtu
         {
             services.AddTransient<Em122ElectricityMeter>();
             services.AddTransient<ModbusThroughputTest>();
+            services.AddTransient<ModbusRtuDebugClient>();
         }
     }
 }
