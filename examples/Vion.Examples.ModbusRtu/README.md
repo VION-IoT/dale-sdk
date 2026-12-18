@@ -33,11 +33,15 @@ A Vion IoT Library template for creating LogicBlocks.
   and need to read and write by hand. Pick a function, address and quantity, press **Read now**, and the
   **Registers** table shows each register as raw hex, as unsigned and signed 16-bit, and decoded under the
   field type, byte order and word order you choose; coils and discrete inputs come back in **Bits**. The
-  **Write** group sends FC5, FC6, FC15 and FC16. Every read and write ends in **Last read** / **Last
-  write** with its outcome and wire time, or in **Last read error** / **Last write error** led by the
-  outcome — `DeviceError` with the exception code and its hex value, `Timeout`, `Dropped`. There is
-  deliberately no polling: all RTU bindings share one request queue and one serial line, so a request
-  goes out only when you press a button. The sibling
+  **Write** group sends FC5, FC6, FC15 and FC16. A request that completes shows in **Last read** /
+  **Last write** with its outcome and wire time; one that fails shows in **Last read error** / **Last
+  write error** led by its outcome — `DeviceError` with the exception code and its hex value, `Timeout`,
+  `Dropped`. A response whose length does not match the quantity asked for is a read error too, though
+  the provider reported it as `Success`. The block's own refusals — a quantity or range out of bounds, a
+  value that does not parse, a press while a request of that kind is still pending, a disabled binding —
+  happen before any request exists, so their text has no outcome to lead with. There is deliberately no
+  polling: all RTU bindings share one handler queue and one pending-request limit, so a request goes out
+  only when you press a button. The sibling
   [`ModbusTcpDebugClient`](../Vion.Examples.ModbusTcp/README.md) is the TCP counterpart, with polling,
   watch slots and connection diagnostics.
 

@@ -32,9 +32,11 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
     ///         device.
     ///     </para>
     ///     <para>
-    ///         There is deliberately no polling. Every Modbus RTU binding in the runtime shares one request
-    ///         queue and one serial line, so a debug client that read on its own would take bus time from the
-    ///         production blocks on that line: a request goes out only when "Read now" or "Write now" is pressed.
+    ///         There is deliberately no polling. Every Modbus RTU binding in the runtime shares one handler
+    ///         queue and one pending-request limit, so a debug client that read on its own would delay the
+    ///         production blocks' requests and use up their share of that limit: a request goes out only when
+    ///         "Read now" or "Write now" is pressed, and a press while a request of that kind is still pending
+    ///         is refused rather than queued behind it.
     ///     </para>
     /// </remarks>
     [LogicBlock(Name = "Modbus RTU Debug Client",
@@ -78,8 +80,8 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
         // ── Configuration ─────────────────────────────────────────────────────────
 
-        // A plain property: an RTU binding has no connection settings value to carry it, and the serial line
-        // is shared, so the unit id is the only thing that says which device on it a request is for.
+        // A plain property: an RTU binding has no connection settings value to carry it, and the unit id is
+        // the only thing in a request that says which device behind the provider it is for.
         [ServiceProperty(Title = "Unit id", Minimum = 0, Maximum = 255, Description = "The unit (slave) identifier every request carries.")]
         [Presentation(Group = PropertyGroup.Configuration, Order = 10)]
         public int UnitId { get; set; } = 1;
@@ -372,8 +374,8 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
             }
         }
 
-        // The receipt's outcome and wire time are what a hand-run read wants on screen: on a shared line the
-        // outcome says whether the device answered, and RoundTrip excludes the wait in the shared queue.
+        // The receipt's outcome and wire time are what a hand-run read wants on screen: the outcome says whether
+        // the device answered, and RoundTrip excludes the wait in the handler queue every RTU binding shares.
         private void CompleteRead(ReadFunction function, int address, int quantity, ModbusReceipt receipt)
         {
             LastReadError = string.Empty;
