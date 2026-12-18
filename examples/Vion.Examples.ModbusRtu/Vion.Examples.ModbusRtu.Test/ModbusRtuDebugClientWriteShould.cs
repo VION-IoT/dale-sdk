@@ -192,6 +192,105 @@ namespace Vion.Examples.ModbusRtu.Test
         }
 
         [Fact]
+        public void RefuseASecondWriteWhileOneIsPending()
+        {
+            // Arrange — both presses come before any answer: a simulated response answers the latest request
+            // without consuming it, so press–answer–press would pass without a guard
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            Sut.WriteOnce = true;
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
+            Assert.Equal("A write is already pending; press again once its outcome is shown.", Sut.LastWriteError);
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheOutcomeArrived()
+        {
+            // Arrange
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            Sut.WriteOnce = true;
+            Sut.Modbus.SimulateWriteResponse(ctx, 5);
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheWriteFailed()
+        {
+            // Arrange
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            Sut.WriteOnce = true;
+            Sut.Modbus.SimulateWriteError(ctx, new OperationTimeoutException(), 5);
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void WriteAgainOnceAValueWasRefused()
+        {
+            // Arrange
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "not a number");
+            Sut.WriteOnce = true;
+            Sut.WriteValue = "1";
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
+        public void WriteAgainOnceTheClientRefusedTheRequest()
+        {
+            // Arrange — the client refuses a unit id above 255 and answers through the dispatcher
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            Sut.UnitId = 300;
+            Sut.WriteOnce = true;
+            ctx.FlushPendingActions();
+            Sut.UnitId = 1;
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
+        public void RefuseAWriteWhileTheBindingIsDisabledWithoutGettingStuck()
+        {
+            // Arrange — a disabled binding drops a request without calling either callback
+            var ctx = ArrangeWrite(WriteFunction.SingleRegister, 5, "1");
+            ctx.FlushPendingActions();
+            Sut.Modbus.IsEnabled = false;
+            Sut.WriteOnce = true;
+            var whileDisabled = Sut.LastWriteError;
+            Sut.Modbus.IsEnabled = true;
+
+            // Act
+            Sut.WriteOnce = true;
+
+            // Assert
+            Assert.Equal("The Modbus binding is disabled, so nothing was sent.", whileDisabled);
+            ctx.VerifyModbusWriteSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
         public void RefuseMoreRegistersThanOneRequestCarries()
         {
             // Arrange — 62 Float32 values are 124 registers, one over what FC16 carries

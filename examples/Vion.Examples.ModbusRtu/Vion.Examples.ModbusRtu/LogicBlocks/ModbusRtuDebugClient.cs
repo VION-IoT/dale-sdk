@@ -59,9 +59,17 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
         /// <summary>FC16 carries at most 123 registers per request.</summary>
         private const int MaxRegistersPerWrite = 123;
 
+        // A disabled binding drops a request without calling either callback, so it is refused here: sent, it
+        // would leave the pending guard set for good and the press would show nothing.
+        private const string BindingDisabled = "The Modbus binding is disabled, so nothing was sent.";
+
         private readonly IModbusDataConverter _converter;
 
         private readonly ILogger _logger;
+
+        private bool _readPending;
+
+        private bool _writePending;
 
         // ── Contract ──────────────────────────────────────────────────────────────
 
@@ -241,6 +249,15 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
         private void ExecuteRead()
         {
+            // Every RTU binding shares the handler's queue and pending-request limit, so a second press must not
+            // add a request behind one that has not come back yet.
+            if (_readPending)
+            {
+                LastReadError = "A read is already pending; its answer will replace these results.";
+
+                return;
+            }
+
             var function = ReadFunction;
             var address = Address;
             var quantity = Quantity;
@@ -261,14 +278,25 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
                 return;
             }
 
+            if (!Modbus.IsEnabled)
+            {
+                LastReadError = BindingDisabled;
+
+                return;
+            }
+
+            _readPending = true;
+
             void OnError(Exception ex, ModbusReceipt receipt)
             {
+                _readPending = false;
                 LastReadError = $"{receipt.Outcome}: {Describe(ex)}";
                 _logger.LogDebug(ex, "Modbus RTU debug client read failed");
             }
 
             void OnBits(bool[] values, ModbusReceipt receipt)
             {
+                _readPending = false;
                 Bits = values.Select((value, index) => new BitRow(address + index, value)).ToImmutableArray();
                 Registers = ImmutableArray<RegisterRow>.Empty;
                 CompleteRead(function, address, quantity, receipt);
@@ -276,6 +304,8 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
             void OnRegisters(byte[] bytes, ModbusReceipt receipt)
             {
+                _readPending = false;
+
                 // A raw read is handed over as the provider sent it, and the receipt classifies the exchange, not
                 // the payload — so a provider that answers with the wrong length still arrives as a success.
                 if (bytes.Length != quantity * 2)
@@ -448,20 +478,41 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
 
         private void ExecuteWrite()
         {
+            // The same shared queue and pending-request limit as a read: one write at a time.
+            if (_writePending)
+            {
+                LastWriteError = "A write is already pending; press again once its outcome is shown.";
+
+                return;
+            }
+
+            if (!Modbus.IsEnabled)
+            {
+                LastWriteError = BindingDisabled;
+
+                return;
+            }
+
             var function = WriteFunction;
             var address = (ushort)WriteAddress;
 
             void OnSuccess(ModbusReceipt receipt)
             {
+                _writePending = false;
                 LastWriteError = string.Empty;
                 LastWriteInfo = $"{WriteFunctionCode(function)} @ {address} — {receipt.Outcome}, {receipt.RoundTrip.TotalMilliseconds:F1} ms";
             }
 
             void OnError(Exception ex, ModbusReceipt receipt)
             {
+                _writePending = false;
                 LastWriteError = $"{receipt.Outcome}: {Describe(ex)}";
                 _logger.LogDebug(ex, "Modbus RTU debug client write failed");
             }
+
+            // Set before the call, not after: a request the SDK refuses still answers through the dispatcher, so
+            // the guard is cleared by the callback either way.
+            _writePending = true;
 
             try
             {
@@ -501,10 +552,12 @@ namespace Vion.Examples.ModbusRtu.LogicBlocks
             {
                 // Parsing happens before anything is sent, so a malformed value never reaches the device. A
                 // number too large for its field type throws OverflowException, not FormatException.
+                _writePending = false;
                 LastWriteError = ex.Message;
             }
             catch (InvalidOperationException ex)
             {
+                _writePending = false;
                 LastWriteError = ex.Message;
             }
         }

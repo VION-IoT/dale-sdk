@@ -332,6 +332,106 @@ namespace Vion.Examples.ModbusRtu.Test
         }
 
         [Fact]
+        public void RefuseASecondReadWhileOneIsPending()
+        {
+            // Arrange — both presses come before any answer: a simulated response answers the latest request
+            // without consuming it, so press–answer–press would pass without a guard
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            Sut.ReadOnce = true;
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Once());
+            Assert.Equal("A read is already pending; its answer will replace these results.", Sut.LastReadError);
+        }
+
+        [Fact]
+        public void ReadAgainOnceTheAnswerArrived()
+        {
+            // Arrange
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01 });
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void ReadAgainOnceTheReadFailed()
+        {
+            // Arrange
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadError(ctx, new OperationTimeoutException());
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void ReadAgainOnceTheAnswerHadTheWrongLength()
+        {
+            // Arrange
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 2, RegisterFieldType.None);
+            Sut.ReadOnce = true;
+            Sut.Modbus.SimulateReadResponse(ctx, new byte[] { 0x00, 0x01 });
+            ctx.FlushPendingActions();
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Exactly(2));
+        }
+
+        [Fact]
+        public void ReadAgainOnceTheClientRefusedTheRequest()
+        {
+            // Arrange — the client refuses a unit id above 255 and answers through the dispatcher
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            Sut.UnitId = 300;
+            Sut.ReadOnce = true;
+            ctx.FlushPendingActions();
+            Sut.UnitId = 1;
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
+        public void RefuseAReadWhileTheBindingIsDisabledWithoutGettingStuck()
+        {
+            // Arrange — a disabled binding drops a request without calling either callback
+            var ctx = ArrangeRead(ReadFunction.HoldingRegisters, 0, 1, RegisterFieldType.None);
+            ctx.FlushPendingActions();
+            Sut.Modbus.IsEnabled = false;
+            Sut.ReadOnce = true;
+            var whileDisabled = Sut.LastReadError;
+            Sut.Modbus.IsEnabled = true;
+
+            // Act
+            Sut.ReadOnce = true;
+
+            // Assert
+            Assert.Equal("The Modbus binding is disabled, so nothing was sent.", whileDisabled);
+            ctx.VerifyModbusReadSent(Sut.Modbus, times: Times.Once());
+        }
+
+        [Fact]
         public void ReadHoldingRegistersAsRawBytesAndBothSixteenBitReadings()
         {
             // Arrange
